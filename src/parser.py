@@ -203,8 +203,17 @@ def create_parser(description='Zero2Neuro'):
     parser.add_argument('--checkpoint_model', action='store_true', default=False , help='Checkpoing model file')
     parser.add_argument('--checkpoint_nepochs', type=int, default=1, help="Number of epochs between checkpoints")
     parser.add_argument('--log_training_set', action='store_true', default=False , help='Log the full training set in results')
+    parser.add_argument('--log_training_set_ins', action='store_true', default=False , help='Log the full training set inputs in results')
+    parser.add_argument('--log_training_set_outs', action='store_true', default=False , help='Log the full training set outputs in results')
+    parser.add_argument('--log_training_set_preds', action='store_true', default=False , help='Log the full training set predictions in results')
     parser.add_argument('--log_validation_set', action='store_true', default=False , help='Log the full validation set in results')
+    parser.add_argument('--log_validation_set_ins', action='store_true', default=False , help='Log the full validation set inputs in results')
+    parser.add_argument('--log_validation_set_outs', action='store_true', default=False , help='Log the full validation set outputs in results')
+    parser.add_argument('--log_validation_set_preds', action='store_true', default=False , help='Log the full validation set predictions in results')
     parser.add_argument('--log_testing_set', action='store_true', default=False , help='Log the full test set in results')
+    parser.add_argument('--log_testing_set_ins', action='store_true', default=False , help='Log the full test set inputs in results')
+    parser.add_argument('--log_testing_set_outs', action='store_true', default=False , help='Log the full test set outputs in results')
+    parser.add_argument('--log_testing_set_preds', action='store_true', default=False , help='Log the full test set predictions in results')
 
     # Post: reporting
     parser.add_argument('--report', action='store_true', default=False, help='Generate a report file (xlsx format)')
@@ -277,8 +286,9 @@ def create_parser(description='Zero2Neuro'):
     parser.add_argument('--conv_number_filters', nargs='+', type=int, default=None, help='Convolution filters (base, output)')
 
     
-    parser.add_argument('--conv_pool_size', nargs='+', type=int, default=None, help='Max pooling size (default=None)')
-    parser.add_argument('--conv_pool_average_size', nargs='+', type=int, default=None, help='Averaging pooling size (default=None)')
+    parser.add_argument('--conv_pool_size', nargs='+', type=int, default=None, help='Max/average pooling size (default=None)')
+    parser.add_argument('--conv_pool_average_size', nargs='+', type=int, default=None, help='Averaging pooling size - preprocessing (default=None)')
+    parser.add_argument('--conv_pool_type', type=str, default='max', help='max = use max pooling; average = use average pooling')
     parser.add_argument('--conv_padding', type=str, default='valid', help='Padding type for convolutional layers (valid (default) or same)')
     parser.add_argument('--conv_activation', type=str, default='elu', help='Activation function for convolutional layers')
     parser.add_argument('--conv_batch_normalization', action='store_true', help='Turn on batch normalization for convolutional layers')

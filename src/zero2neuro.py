@@ -19,7 +19,7 @@ from keras.utils import plot_model
 
 
 
-VERSION = "0.12.1"
+VERSION = "0.12.2"
 GITHUB = "https://github.com/Symbiotic-Computing-Laboratory/zero2neuro"
 AI2ES = "NSF AI Institute for Research on Trustworthy AI in Weather, Climate, and Coastal Oceanography"
 
@@ -435,26 +435,65 @@ def execute_exp(sds, model, args, fbase, epochs_start):
     ######
     # Training set
 
-    if args.log_training_set:
+#     if args.log_training_set:
+#         print_debug('Training predict', 4, args.debug)
+#         if args.data_representation == 'numpy':
+#             results['ins_training'] = sds.ins_training
+#             results['outs_training'] = sds.outs_training
+#             results['predict_training'] = model.predict(sds.ins_training)
+#             results['tags_training'] = sds.tags_training
+#         elif args.data_representation == 'tf-dataset':
+#             # Single pass over the dataset, capturing ins and outs together
+#             ins = []
+#             outs = []
+#             preds = []
+#             for features, label in sds.training_pre_repeat:
+#                 ins.append(features.numpy())
+#                 outs.append(label.numpy())
+#                 preds.append(model.predict(features))
+
+#             results['ins_training'] = np.concatenate(ins, axis=0)
+#             results['outs_training'] = np.concatenate(outs, axis=0)
+#             results['predict_training'] = np.concatenate(preds, axis=0)
+#             results['tags_training'] = None
+
+    if args.log_training_set or args.log_training_set_ins or args.log_training_set_outs or args.log_training_set_preds:
         print_debug('Training predict', 4, args.debug)
         if args.data_representation == 'numpy':
-            results['ins_training'] = sds.ins_training
-            results['outs_training'] = sds.outs_training
-            results['predict_training'] = model.predict(sds.ins_training)
+            # Conditionally log ins, outs, preds
+            if args.log_training_set or args.log_training_set_ins:
+                results['ins_training'] = sds.ins_training
+            if args.log_training_set or args.log_training_set_outs:
+                results['outs_training'] = sds.outs_training
+            if args.log_training_set or args.log_training_set_preds:
+                results['predict_training'] = model.predict(sds.ins_training)
             results['tags_training'] = sds.tags_training
         elif args.data_representation == 'tf-dataset':
             # Single pass over the dataset, capturing ins and outs together
             ins = []
             outs = []
             preds = []
-            for features, label in sds.training_pre_repeat:
-                ins.append(features.numpy())
-                outs.append(label.numpy())
-                preds.append(model.predict(features))
 
-            results['ins_training'] = np.concatenate(ins, axis=0)
-            results['outs_training'] = np.concatenate(outs, axis=0)
-            results['predict_training'] = np.concatenate(preds, axis=0)
+            # Loop over batches and accumulate the ins, outs, preds, (optional weights)
+            for features, label, *rest in sds.training_pre_repeat:
+                # Inputs
+                # Only accumulate inputs if they are going to be used
+                if args.log_training_set or args.log_training_set_ins:
+                    ins.append(features.numpy())
+                # Outputs
+                if args.log_training_set or args.log_training_set_outs:
+                    outs.append(label.numpy())
+                # Predictions
+                if args.log_training_set or args.log_training_set_preds:
+                    preds.append(model.predict(features))
+
+            # Now actually add the ins/outs/preds to the results structure
+            if args.log_training_set or args.log_training_set_ins:
+                results['ins_training'] = np.concatenate(ins, axis=0)
+            if args.log_training_set or args.log_training_set_outs:
+                results['outs_training'] = np.concatenate(outs, axis=0)
+            if args.log_training_set or args.log_training_set_preds:
+                results['predict_training'] = np.concatenate(preds, axis=0)
             results['tags_training'] = None
 
     
@@ -485,29 +524,64 @@ def execute_exp(sds, model, args, fbase, epochs_start):
             wandb.log(d)
             
 
-        if args.log_validation_set:
+        if args.log_validation_set or args.log_validation_set_ins or args.log_validation_set_outs or args.log_validation_set_preds:
             if args.data_representation == 'numpy':
-                results['ins_validation'] = sds.ins_validation
-                results['outs_validation'] = sds.outs_validation
-                results['predict_validation'] = model.predict(sds.ins_validation)
+                # Conditionally log data set
+                if args.log_validation_set or args.log_validation_set_ins:
+                    results['ins_validation'] = sds.ins_validation
+                if args.log_validation_set or args.log_validation_set_outs:
+                    results['outs_validation'] = sds.outs_validation
+                if args.log_validation_set or args.log_validation_set_preds:
+                    results['predict_validation'] = model.predict(sds.ins_validation)
                 results['tags_validation'] = sds.tags_validation
 
             elif args.data_representation == 'tf-dataset':
-                ins = sds.validation.map(lambda x, y: x)
-                ins = [features.numpy() for features in ins]
-                results['ins_validation'] = np.concatenate(ins, axis=0)
-                
-                # Makes a tf dataset with only the labels
-                outs = sds.validation.map(lambda x, y: y)
-                # Grabs each label and converts it to numpy
-                outs = [label.numpy() for label in outs]
-                results['outs_validation'] = np.concatenate(outs, axis=0)
-        
-                # Make a prediction dataset by removing the labels and grab predictions
-                validation_prediction_set = sds.validation.map(lambda x, y: x)
-                results['predict_validation'] = model.predict(validation_prediction_set)
+                # Single pass over the dataset, capturing ins and outs together
+                ins = []
+                outs = []
+                preds = []
 
+                # Loop over batches and accumulate the ins, outs, preds, (optional weights)
+                for features, label, *rest in sds.validation:
+                    # Inputs
+                    # Only accumulate inputs if they are going to be used
+                    if args.log_validation_set or args.log_validation_set_ins:
+                        ins.append(features.numpy())
+                    # Outputs
+                    if args.log_validation_set or args.log_validation_set_outs:
+                        outs.append(label.numpy())
+                    # Predictions
+                    if args.log_validation_set or args.log_validation_set_preds:
+                        preds.append(model.predict(features))
+
+                # Now actually add the ins/outs/preds to the results structure
+                if args.log_validation_set or args.log_validation_set_ins:
+                    results['ins_validation'] = np.concatenate(ins, axis=0)
+                if args.log_validation_set or args.log_validation_set_outs:
+                    results['outs_validation'] = np.concatenate(outs, axis=0)
+                if args.log_validation_set or args.log_validation_set_preds:
+                    results['predict_validation'] = np.concatenate(preds, axis=0)
+                    
                 results['tags_validation'] = None
+                
+                # TODO: it seems inefficient to use map multiple times
+                # TODO: take the same approach as with the training set
+#                ins = sds.validation.map(lambda x, y: x)
+#                ins = [features.numpy() for features in ins]
+#                if args.log_validation_set or args.log_validation_set_ins:
+#                    results['ins_validation'] = np.concatenate(ins, axis=0)
+                
+#                # Makes a tf dataset with only the labels
+#                outs = sds.validation.map(lambda x, y: y)
+#                # Grabs each label and converts it to numpy
+#                outs = [label.numpy() for label in outs]
+#                results['outs_validation'] = np.concatenate(outs, axis=0)
+        
+#                # Make a prediction dataset by removing the labels and grab predictions
+#                validation_prediction_set = sds.validation.map(lambda x, y: x)
+#                results['predict_validation'] = model.predict(validation_prediction_set)
+
+#                results['tags_validation'] = None
                 
     ######
     # Testing set
@@ -545,20 +619,48 @@ def execute_exp(sds, model, args, fbase, epochs_start):
                 results['tags_testing'] = sds.tags_testing
                 
             elif args.data_representation == 'tf-dataset':
-                ins = sds.testing.map(lambda x, y: x)
-                ins = [features.numpy() for features in ins]
-                results['ins_testing'] = np.concatenate(ins, axis=0)
-                
-                # Makes a tf dataset with only the labels
-                outs = sds.testing.map(lambda x, y: y)
-                # Grabs each label and converts it to numpy
-                outs = [label.numpy() for label in outs]
-                results['outs_testing'] = np.concatenate(outs, axis=0)
-        
-                # Make a prediction dataset by removing the labels and grab predictions
-                testing_prediction_set = sds.testing.map(lambda x, y: x)
-                results['predict_testing'] = model.predict(testing_prediction_set)
+                # Single pass over the dataset, capturing ins and outs together
+                ins = []
+                outs = []
+                preds = []
+
+                # Loop over batches and accumulate the ins, outs, preds, (optional weights)
+                for features, label, *rest in sds.testing:
+                    # Inputs
+                    # Only accumulate inputs if they are going to be used
+                    if args.log_testing_set or args.log_testing_set_ins:
+                        ins.append(features.numpy())
+                    # Outputs
+                    if args.log_testing_set or args.log_testing_set_outs:
+                        outs.append(label.numpy())
+                    # Predictions
+                    if args.log_testing_set or args.log_testing_set_preds:
+                        preds.append(model.predict(features))
+
+                # Now actually add the ins/outs/preds to the results structure
+                if args.log_testing_set or args.log_testing_set_ins:
+                    results['ins_testing'] = np.concatenate(ins, axis=0)
+                if args.log_testing_set or args.log_testing_set_outs:
+                    results['outs_testing'] = np.concatenate(outs, axis=0)
+                if args.log_testing_set or args.log_testing_set_preds:
+                    results['predict_testing'] = np.concatenate(preds, axis=0)
+                    
                 results['tags_testing'] = None
+
+#                ins = sds.testing.map(lambda x, y: x)
+#                ins = [features.numpy() for features in ins]
+#                results['ins_testing'] = np.concatenate(ins, axis=0)
+                
+#                # Makes a tf dataset with only the labels
+#                outs = sds.testing.map(lambda x, y: y)
+#                # Grabs each label and converts it to numpy
+#                outs = [label.numpy() for label in outs]
+#                results['outs_testing'] = np.concatenate(outs, axis=0)
+        
+#                # Make a prediction dataset by removing the labels and grab predictions
+#                testing_prediction_set = sds.testing.map(lambda x, y: x)
+#                results['predict_testing'] = model.predict(testing_prediction_set)
+#                results['tags_testing'] = None
     
     ######
     # Close WANDB
@@ -578,6 +680,8 @@ def execute_exp(sds, model, args, fbase, epochs_start):
     with open("%s_results.pkl"%(fbase), "wb") as fp:
         pickle.dump(results, fp)
 
+    # TODO: this belongs in a different method.  
+    # TODO: we don't need to re-compute predictions, as they are already done aboveXS
     if args.report:
         MAX_ROWS = 1048576
         # Creates a writer for excel files.
@@ -852,6 +956,9 @@ def xlsx_validation_report(sds, model, args):
     
 def xlsx_testing_report(sds, model, args):
     '''
+    TODO: we don't need 3 separate implementations.  And - we already computed predictions & 
+    don't need to repeat the process here. (just reference the results structure)
+
     Create a pandas DataFrame containing testing set predictions and labels.
 
     Generates a report of model performance on the training set. Includes

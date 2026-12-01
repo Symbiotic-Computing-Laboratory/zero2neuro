@@ -183,6 +183,7 @@ class NetworkBuilder:
                                                                       conv_pool_average_size=args.conv_pool_average_size,
                                                                       conv_pool_size=args.conv_pool_size,
                                                                       conv_strides=args.conv_strides,
+                                                                      conv_pool_type=args.conv_pool_type,
                                                                       spatial_dropout=args.spatial_dropout,
                                                                       conv_batch_normalization=args.conv_batch_normalization,
                                                                       n_hidden=args.number_hidden_units,

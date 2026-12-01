@@ -2,6 +2,10 @@
 
 Use inverse order
 
+## v0.12.2 2026-11-23 Andrew H. Fagg
+* Added --log_DS_set_TYPE to allow for selection of different TYPES (ins, outs, preds) for DS (training, validation, testing)
+* Added --conv_pool_type (either max or average); determines the type of pooling in a CNN stack
+
 ## v0.12.1 2026-09-01 Andrew H. Fagg
 * Added support for loading individual npy files for individual examples (both input and output)
 * Added hooks for loading individual files for individual examples using a plugin
