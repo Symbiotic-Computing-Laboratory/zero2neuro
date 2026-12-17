@@ -2,8 +2,10 @@
 Uniform handling of data sets for full Deep Learning experiments.
 
 Multiple file formats:
-- Flat representation in tabular files (csv, xlsx, xarray)
-- Indirect representations (tabular files that refer to a list of image files)
+- Flat representation in tabular files (csv, xlsx)
+- Pickle files containing a dict of numpy arrays
+- xarray-readable files (NetCDF/HDF5), single files or glob patterns (--data_format=xarray)
+- Indirect representations (tabular files that refer to a list of image / npy / xarray files)
 - TF Datasets
 
 Partitioning data sets for training and evaluation:
@@ -24,6 +26,7 @@ import numpy as np
 import re
 import pickle
 import os
+import glob
 import tensorflow as tf
 from itertools import zip_longest
 from zero2neuro_debug import *
@@ -37,7 +40,7 @@ from functools import reduce
 
 class SuperDataSet:
     # Valid file formats, as specified by --data_format
-    FORMATS = ['tabular', 'tabular-indirect', 'pickle', 'tf-dataset', 'plugin']
+    FORMATS = ['tabular', 'tabular-indirect', 'pickle', 'xarray', 'tf-dataset', 'plugin']
 
     def __init__(self, args, plugin_manager=None):
         '''
@@ -460,6 +463,10 @@ class SuperDataSet:
             
         elif self.args.data_format == 'pickle':
             self.data = self.load_pickle_set()
+            
+        elif self.args.data_format == 'xarray':
+            # NetCDF/HDF5 via xarray; mirrors the pickle loader (one 6-tuple per --data_files entry)
+            self.data = self.load_xarray_set()
             
         elif self.args.data_format == 'tf-dataset':
             self.data = self.load_tf_set()
@@ -1492,31 +1499,11 @@ class SuperDataSet:
 
             ####
             # Translate numpy fields for categorical variables
-            if self.categorical_translation is not None:
-                # Iterate over the variable/translation table pairs 
-                for var, tr_dict in self.categorical_translation:
-                    if var in d.keys():
-                        # var is a field in the data dict
-                    
-                        # Map the value in each cell to the corresponding int
-                        # First convert the value in the table to a string, then do the mapping
-                        # Map missing values to -999 (valid mapped values will be natural numbers)
-                        # TODO: use a different value for missing (None?)
-                        map_func = np.vectorize(lambda x: tr_dict.get(str(x), -999))
-                        d_tmp = map_func(d[var])
-                        
-                        # Detect bad values
-                        d_tmp_bad = d_tmp == -999
-                        
-                        # Check to make sure there were not any extraneous categorical values
-                        if np.any(d_tmp_bad):
-                            # There are some unrecognized categorical values
-                            failed_values = np.unique(d[var][d_tmp_bad])
-                            handle_error(f"data_columns_categorical_to_int error: unmapped values in key '{var}': {failed_values.tolist()}",
-                                         self.args.verbose)
-
-                        # All okay - copy the updated numpy array over
-                        d[var] = d_tmp
+            SuperDataSet._translate_dict_categorical(
+                d, self.categorical_translation,
+                label=f"pickle file {self.args.data_files[i]}",
+                verbose=self.args.verbose,
+            )
             
             # Concatenate all of the features along the last axis
             # TODO: check the shapes of these numpy arrays
@@ -1619,6 +1606,352 @@ class SuperDataSet:
         
         return data
         
+    ##########################################################################
+    # xarray (NetCDF / HDF5) format
+    #
+    # Design: the xarray loader deliberately mirrors the pickle loader above.
+    #   load_pickle_file() -> dict of numpy arrays     | load_xarray_file() -> dict of numpy arrays
+    #   load_pickle_set()  -> list of 6-tuples         | load_xarray_set()  -> list of 6-tuples
+    # The only xarray-specific steps are (1) opening/merging the file(s) and
+    # (2) converting labelled variables into plain numpy arrays.  Everything after
+    # that (error checks, categorical translation, tuple assembly) follows the pickle template.
+    ##########################################################################
+
+    @staticmethod
+    def _map_categorical_array(arr:np.ndarray, var:str, tr_dict:dict,
+                               label:str='', verbose:int=0)->np.ndarray:
+        '''
+        Map string/categorical values in one numpy array to integer IDs using `tr_dict`.
+        Shared across pickle, xarray, and NetCDF plugin loaders.
+        '''
+        # Map missing values to -999 (valid mapped values are non-negative integers)
+        map_func = np.vectorize(lambda x: tr_dict.get(str(x), -999))
+        mapped = map_func(arr)
+
+        bad = mapped == -999
+        if np.any(bad):
+            failed_values = np.unique(arr[bad])
+            where = f" in {label}" if label else ""
+            handle_error(
+                f"data_columns_categorical_to_int error: unmapped values in '{var}'{where}: {failed_values.tolist()}",
+                verbose,
+            )
+
+        return mapped
+
+    @staticmethod
+    def _translate_dict_categorical(d:dict, categorical_translation,
+                                    label:str='', verbose:int=0)->None:
+        '''Apply all categorical integer mappings in-place to a dict of numpy arrays.'''
+        if categorical_translation is None:
+            return
+
+        for var, tr_dict in categorical_translation:
+            if var in d:
+                d[var] = SuperDataSet._map_categorical_array(
+                    d[var], var, tr_dict, label=label, verbose=verbose
+                )
+
+    @staticmethod
+    def _xarray_resolve_paths(file_path:str, verbose:int=0, dataset_path:str=None)->list:
+        '''
+        Resolve one --data_files entry into a sorted list of existing files.
+
+        Supported glob notations (Python glob):
+          - '*'     : 0 or more characters      e.g. weather_*.nc
+          - '?'     : exactly 1 character       e.g. weather_202?.nc
+          - '[...]' : 1 character from a range  e.g. weather_202[0-2].nc
+        A literal path (no wildcard) must exist.
+        '''
+        if dataset_path and not os.path.isabs(file_path):
+            full_path = os.path.join(dataset_path, file_path)
+        else:
+            full_path = file_path
+
+        if any(ch in full_path for ch in '*?['):
+            # Sorted so that file order (and therefore sample order) is deterministic
+            paths = sorted(glob.glob(full_path))
+            if len(paths) == 0:
+                handle_error("xarray: pattern matched no files: %s"%full_path, verbose)
+            return paths
+
+        if not os.path.exists(full_path):
+            handle_error("xarray: file not found: %s"%full_path, verbose)
+        return [full_path]
+
+    @staticmethod
+    def _xarray_open_dataset(paths:list[str], sample_dim:str=None, engine=None,
+                             group:str=None, decode_times=None, combine:str='auto',
+                             verbose:int=0, debug_level:int=0, label:str=''):
+        '''
+        Open one or more xarray-readable files and merge them into an in-memory xr.Dataset.
+        Shared by SuperDataSet.load_xarray_file() and the netcdf_loader plugin.
+
+        :param paths: Resolved list of existing file paths
+        :param sample_dim: Dimension indexing examples (used by concat)
+        :param engine: Backend name, None, or a callable ``engine(path) -> str``
+        :param group: Optional NetCDF4/HDF5 group path
+        :param decode_times: Passed to xr.open_dataset when not None
+        :param combine: 'by_coords', 'concat', or 'auto' (try by_coords, fall back to concat)
+        '''
+        # Lazy import: xarray is only a requirement when an xarray/NetCDF loader is used
+        import xarray as xr
+
+        opened = []
+        try:
+            for p in paths:
+                eng = engine(p) if callable(engine) else engine
+                print_debug(f"xarray: opening '{p}' (engine={eng})", 1, debug_level)
+                open_kw = {}
+                if eng is not None:
+                    open_kw['engine'] = eng
+                if group is not None:
+                    open_kw['group'] = group
+                if decode_times is not None:
+                    open_kw['decode_times'] = decode_times
+                opened.append(xr.open_dataset(p, **open_kw))
+
+            # Eagerly .load() before closing handles in finally so arrays stay valid in memory
+            if len(opened) == 1:
+                ds = opened[0].load()
+            elif combine == 'concat':
+                if not sample_dim:
+                    handle_error(
+                        "xarray: combine='concat' requires sample_dim to be set.",
+                        verbose,
+                    )
+                ds = xr.concat(opened, dim=sample_dim).load()
+            elif combine == 'by_coords':
+                ds = xr.combine_by_coords(opened, combine_attrs='override').load()
+            else:
+                # 'auto': align by coordinate labels first; fall back to concat along sample_dim
+                try:
+                    ds = xr.combine_by_coords(opened, combine_attrs='override').load()
+                except ValueError as e:
+                    if sample_dim is None:
+                        handle_error(
+                            "xarray: could not align files matched by '%s' by their coordinates (%s). "
+                            "Set --xarray_sample_dim so the files can be stacked along that dimension."
+                            %(label or paths[0], str(e)),
+                            verbose,
+                        )
+                    ds = xr.concat(opened, dim=sample_dim).load()
+        finally:
+            for d in opened:
+                d.close()
+
+        return ds
+
+    @staticmethod
+    def load_xarray_file(dataset_path:str, file_name:str, sample_dim:str=None,
+                         engine:str=None, verbose:int=0)->dict:
+        '''
+        Load one --data_files entry with xarray and return a dict of numpy arrays,
+        i.e. the same structure that load_pickle_file() returns.
+
+        :param dataset_path: Directory that file_name is relative to (None = current directory)
+        :param file_name: A single file or a glob pattern (all matches are merged into one table)
+        :param sample_dim: Dimension that indexes the examples.  If given, it is moved to axis 0
+                           of every variable that contains it; it is also the concatenation
+                           dimension when files cannot be aligned by their coordinates.
+                           If None, axis 0 of each variable is assumed to be the example axis.
+        :param engine: xarray backend engine (None = let xarray choose)
+        :param verbose: Verbosity level for error reporting
+        :return: dict mapping every variable/coordinate name to a numpy array
+        '''
+        paths = SuperDataSet._xarray_resolve_paths(file_name, verbose=verbose, dataset_path=dataset_path)
+        ds = SuperDataSet._xarray_open_dataset(
+            paths, sample_dim=sample_dim, engine=engine, combine='auto',
+            verbose=verbose, label=file_name,
+        )
+
+        # Convert labelled variables into plain numpy arrays (the pickle-style dict).
+        # Coordinates (e.g. time) are included so they can be used as tags / groups.
+        d = {}
+        for name, var in ds.variables.items():
+            if sample_dim is not None and sample_dim in var.dims:
+                # Put the example axis first; all other dimensions keep their order
+                var = var.transpose(sample_dim, ...)
+            d[name] = var.values
+
+        return d
+
+    @staticmethod
+    def _xarray_as_channel(arr:np.ndarray)->np.ndarray:
+        '''
+        Treat one xarray variable as one feature/channel by appending a trailing axis:
+          (N,)          -> (N, 1)           e.g. a time series of one quantity
+          (N, lat, lon) -> (N, lat, lon, 1) e.g. a gridded field
+
+        Why: the pickle template concatenates inputs along the last axis.  Pickle arrays
+        already carry a feature axis, but NetCDF variables usually do not; concatenating
+        raw 1-D variables along axis -1 would silently join examples end to end.
+        '''
+        return arr[..., np.newaxis]
+
+    def load_xarray_set(self):
+        '''
+        Load a set of xarray-readable files (NetCDF/HDF5) and create a set of
+        (ins, outs, weights, tags, groups, stratify) for each --data_files entry.
+
+        Follows load_pickle_set() step by step.  Differences:
+        - Each entry may be a glob pattern; matching files are merged into one table
+        - Each input/output variable contributes one channel (trailing axis is appended)
+        - --xarray_sample_dim selects which dimension indexes the examples
+
+        Notes:
+        - All referenced variables must share the same number of examples (axis 0)
+        - Among all the inputs, the shapes must be identical (each becomes one channel)
+        - weights, groups, and stratify are 1-D per-example vectors
+        '''
+        data = []
+
+        sample_dim = getattr(self.args, 'xarray_sample_dim', None)
+        engine = getattr(self.args, 'xarray_engine', None)
+
+        # Load all of the xarray files (one dict per --data_files entry, like pickle)
+        d_all = [SuperDataSet.load_xarray_file(self.args.dataset_directory, f,
+                                               sample_dim=sample_dim, engine=engine,
+                                               verbose=self.args.verbose)
+                 for f in self.args.data_files]
+        print_debug("Data file list: %d"%len(d_all), 2, self.args.debug)
+        print_debug("Data files: " + str(self.args.data_files), 2, self.args.debug)
+
+        # Iterate over all of these data sets: each is a dict
+        for i,d in enumerate(d_all):
+            ####
+            # Error checking (same checks as the pickle loader)
+            fname = self.args.data_files[i]
+
+            # Check that data_outputs variables exist
+            if self.args.data_outputs is not None:
+                diff = set(self.args.data_outputs) - set(d.keys())
+                if len(diff) > 0:
+                    handle_error("data_outputs %s are missing from xarray file %s"%(diff, fname),
+                                 self.args.verbose)
+
+            # Check that data_inputs variables exist
+            if self.args.data_inputs is not None:
+                diff = set(self.args.data_inputs) - set(d.keys())
+                if len(diff) > 0:
+                    handle_error("data_inputs %s are missing from xarray file %s"%(diff, fname),
+                                 self.args.verbose)
+
+            # Weight variable
+            if self.args.data_weights is not None:
+                if not self.args.data_weights in d.keys():
+                    handle_error("data_weights %s is missing from xarray file %s"%(self.args.data_weights, fname),
+                                 self.args.verbose)
+
+            # Check that data_tags variables exist
+            if self.args.data_tag_examples is not None:
+                diff = set(self.args.data_tag_examples) - set(d.keys())
+                if len(diff) > 0:
+                    handle_error("data_tag_examples %s are missing from xarray file %s"%(diff, fname),
+                                 self.args.verbose)
+
+            # Group variable
+            if self.args.data_groups is not None:
+                if not self.args.data_groups in d.keys():
+                    handle_error("data_groups %s is missing from xarray file %s"%(self.args.data_groups, fname),
+                                 self.args.verbose)
+
+            # Stratify variable
+            if self.args.data_stratify is not None:
+                if not self.args.data_stratify in d.keys():
+                    handle_error("data_stratify %s is missing from xarray file %s"%(self.args.data_stratify, fname),
+                                 self.args.verbose)
+
+            # All referenced variables must agree on the number of examples (axis 0).
+            # Catches a wrong/missing --xarray_sample_dim early, with a readable message.
+            referenced = (list(self.args.data_inputs or []) + list(self.args.data_outputs or []) +
+                          [k for k in [self.args.data_weights, self.args.data_groups, self.args.data_stratify]
+                           if k is not None] + list(self.args.data_tag_examples or []))
+            n_examples = {k: (d[k].shape[0] if d[k].ndim > 0 else 1) for k in referenced}
+            if len(set(n_examples.values())) > 1:
+                handle_error("xarray file %s: variables disagree on the number of examples %s. "
+                             "Check --xarray_sample_dim."%(fname, str(n_examples)), self.args.verbose)
+
+            ####
+            # Translate numpy fields for categorical variables (shared with the pickle loader)
+            SuperDataSet._translate_dict_categorical(
+                d, self.categorical_translation,
+                label=f"xarray file {fname}",
+                verbose=self.args.verbose,
+            )
+
+            # Each input variable becomes one channel; concatenate along the last axis
+            ins = np.concatenate([SuperDataSet._xarray_as_channel(d[key]) for key in self.args.data_inputs], axis=-1)
+
+            # Input feature translation from categorical to float (identical to the pickle loader)
+            #  NOTE: we assume that the variables being translated are not in data_inputs
+            if self.categorical_feature_translation is not None:
+                vecs = []
+                # Loop over each translation rule
+                for col, d_tr in self.categorical_feature_translation:
+                    print_debug("Categorical feature translation: %s: %s"%(col,str(d_tr)), 4, self.args.debug)
+
+                    # Flatten to 1D for lookup, preserving original shape for reshape after
+                    col_flat = d[col].ravel()
+
+                    # Every value must have an entry in the translation table
+                    missing = {str(x) for x in col_flat} - set(d_tr.keys())
+                    if missing:
+                        handle_error(f"data_columns_categorical_to_float_direct: missing key/s ({missing}) from variable {col}",
+                                     self.args.verbose)
+
+                    # Translate the values, then restore the original shape plus a channel axis
+                    vec = np.array([d_tr.get(str(x)) for x in col_flat]).reshape(d[col].shape)
+                    vecs.append(SuperDataSet._xarray_as_channel(vec))
+
+                # Concatenate N vecs along the last axis to get (...,N) and append to the features
+                mat = np.concatenate(vecs, axis=-1)
+                ins = np.concatenate([ins, mat], axis=-1)
+
+            #####
+            # Assemble the ins, outs, weights, tags, groups, stratify (same order as pickle)
+            ds = (ins,)
+
+            if self.args.data_outputs is not None:
+                # Each output variable becomes one channel; concatenate along the last axis
+                outs = np.concatenate([SuperDataSet._xarray_as_channel(d[key]) for key in self.args.data_outputs], axis=-1)
+                ds = ds + (outs,)
+            else:
+                ds = ds + (None,)
+
+            if self.args.data_weights is not None:
+                # There is only one weight variable (per-example vector)
+                ds = ds + (d[self.args.data_weights],)
+            else:
+                ds = ds + (None,)
+
+            # Tags: one key per tag variable
+            if self.args.data_tag_examples is not None:
+                tags = {c:d[c] for c in self.args.data_tag_examples}
+                ds = ds + (tags,)
+            else:
+                ds = ds + (None,)
+
+            # Groups: integer fold labels for group-by-example
+            if self.args.data_groups is not None:
+                ds = ds + (d[self.args.data_groups].astype(int),)
+            else:
+                ds = ds + (None,)
+
+            # Stratify
+            if self.args.data_stratify is not None:
+                ds = ds + (d[self.args.data_stratify],)
+            else:
+                ds = ds + (None,)
+
+            print_debug("xarray file %s: ins=%s outs=%s"%(fname, str(ins.shape),
+                                                           str(None if ds[1] is None else ds[1].shape)),
+                        2, self.args.debug)
+
+            # Append this tuple to the datasets list
+            data.append(ds)
+
+        return data
             
 
     @staticmethod
@@ -1710,6 +2043,8 @@ class SuperDataSet:
                                                          input_column_file_type=self.args.data_inputs_file_type,
                                                          output_column_file_name=self.args.data_outputs_file_name,
                                                          output_column_file_type=self.args.data_outputs_file_type,
+                                                         input_column_file_variables=getattr(self.args, 'data_inputs_file_variables', None),
+                                                         output_column_file_variables=getattr(self.args, 'data_outputs_file_variables', None),
                                                          generic_column_file_name=self.args.data_generic_file_name,
                                                          generic_column_file_type=self.args.data_generic_file_type,
                                                          dataset_indirect_path=self.args.dataset_indirect_directory,
@@ -1775,6 +2110,8 @@ class SuperDataSet:
                    input_column_file_type:str=None,
                    output_column_file_name:str=None,
                    output_column_file_type:str=None,
+                   input_column_file_variables:list[str]=None,
+                   output_column_file_variables:list[str]=None,
                    generic_column_file_name:str=None,
                    generic_column_file_type:str=None,
                    dataset_indirect_path:str=None,
@@ -1845,14 +2182,21 @@ class SuperDataSet:
                 # Check to make sure that the column exists
                 if input_column_file_name in df.columns:
                     # It does: load the specified set of files
-                    if data_inputs_file_type == 'image':
+                    if input_column_file_type == 'image':
                         ins = SuperDataSet.load_image_set_np(dataset_indirect_path, df[input_column_file_name].values)
-                    elif data_inputs_file_type == 'npy':
+                    elif input_column_file_type == 'npy':
                         ins = SuperDataSet.load_npy_set_np(dataset_indirect_path, df[input_column_file_name].values)
-                    elif data_inputs_file_type == 'plugin':
-                        outs = self.load_plugin_set_np(dataset_indirect_path, df[input_column_file_name].values)
+                    elif input_column_file_type == 'xarray':
+                        # One NetCDF/HDF5 file per row (one example per file), like images in core50
+                        ins = SuperDataSet.load_xarray_set_np(dataset_indirect_path, df[input_column_file_name].values,
+                                                              variables=input_column_file_variables,
+                                                              engine=getattr(self.args, 'xarray_engine', None),
+                                                              verbose=verbose_level)
+                    elif input_column_file_type == 'plugin':
+                        ins = self.load_plugin_set_np(dataset_indirect_path, df[input_column_file_name].values,
+                                                      variables=input_column_file_variables)
                     else:
-                        handle_error('Data inputs file type %s is unknown'%data_inputs_file_type, verbose_level)
+                        handle_error('Data inputs file type %s is unknown'%input_column_file_type, verbose_level)
                 else:
                     # Column is missing
                     handle_error("Column %s not in table %s"%(input_column_file_name, file_name), verbose_level)
@@ -1886,7 +2230,7 @@ class SuperDataSet:
 
         #######
         # Outputs
-        if len(output_columns) > 0:
+        if output_columns is not None and len(output_columns) > 0:
             # Columns have been specified explicitly
 
             # Interpret as ints or floats
@@ -1906,15 +2250,22 @@ class SuperDataSet:
                 # Check to make sure that the column exists
                 if output_column_file_name in df.columns:
                     # It does: load the specified set of files
-                    if data_outputs_file_type == 'image':
+                    if output_column_file_type == 'image':
                         outs = SuperDataSet.load_image_set_np(dataset_indirect_path, df[output_column_file_name].values)
-                    elif data_outputs_file_type == 'npy':
+                    elif output_column_file_type == 'npy':
                         outs = SuperDataSet.load_npy_set_np(dataset_indirect_path, df[output_column_file_name].values)
-                    elif data_outputs_file_type == 'plugin':
-                        outs = self.load_plugin_set_np(dataset_indirect_path, df[output_column_file_name].values)
+                    elif output_column_file_type == 'xarray':
+                        # One NetCDF/HDF5 file per row holds this example's target(s)
+                        outs = SuperDataSet.load_xarray_set_np(dataset_indirect_path, df[output_column_file_name].values,
+                                                               variables=output_column_file_variables,
+                                                               engine=getattr(self.args, 'xarray_engine', None),
+                                                               verbose=verbose_level)
+                    elif output_column_file_type == 'plugin':
+                        outs = self.load_plugin_set_np(dataset_indirect_path, df[output_column_file_name].values,
+                                                       variables=output_column_file_variables)
                     else:
-                        handle_error('Data outputs file type %s is unknown'%data_outputs_file_type, verbose_level)
-
+                        handle_error('Data outputs file type %s is unknown'%output_column_file_type, verbose_level)
+                else:
                     # Column is missing
                     handle_error("Column %s not in table %s"%(output_column_file_name, file_name), verbose_level)
 
@@ -1932,7 +2283,7 @@ class SuperDataSet:
         # In some cases, we will use a plugin to load ins/outs/weights from a set of files
         if generic_column_file_name is not None:
             if generic_column_file_type == 'plugin':
-                if (ins == None) and (outs == None) and (weights == None):
+                if (ins is None) and (outs is None) and (weights is None):
                     ins, outs, weights = self.load_generic_plugin_set_np(dataset_indirect_path, df[generic_column_file_name].values)
                 else:
                     handle_error("Load_table: cannot have tabular inputs/outputs/weights and also specify a dat_generic_file_type", 
@@ -2127,7 +2478,7 @@ class SuperDataSet:
 
         #######
         # Outputs
-        if len(output_columns) > 0:
+        if output_columns is not None and len(output_columns) > 0:
             # Interpret as ints or floats
             print_debug("Table dataframe columns: %s"%(df.columns), 4, debug)
 
@@ -2221,6 +2572,8 @@ class SuperDataSet:
             debug_level=self.args.debug,
             args=self.args,
             dataset_directory=self.args.dataset_directory,
+            # Pass parsed categorical rules so dataloader plugins can map string labels too
+            categorical_translation=self.categorical_translation,
         )
 
         data = result.get('data')
@@ -2378,7 +2731,7 @@ class SuperDataSet:
         :return: Numpy array, N x rows x cols x channels
         
         '''
-        dat = [SuperDataSet.load_plugin_np(base_dir, f) for f in fnames]
+        dat = [SuperDataSet.load_npy_np(base_dir, f) for f in fnames]
 
         return np.stack(dat, axis = 0)
 
@@ -2396,42 +2749,111 @@ class SuperDataSet:
         #   we could have any python object.
         return np.load(path)
 
-    def load_plugin_set_np(self, base_dir:str, fnames:[str])->np.array:
+    @staticmethod
+    def _stack_sample_arrays(dat:list, fnames, label:str, verbose:int=0)->np.ndarray:
+        '''
+        Validate that every per-row sample array shares the same shape, then stack
+        along axis 0 to produce (N_samples, ...). Shared by xarray and plugin loaders.
+        '''
+        shapes = {a.shape for a in dat}
+        if len(shapes) > 1:
+            bad = [(f, a.shape) for f, a in zip(fnames, dat) if a.shape != dat[0].shape][:5]
+            handle_error("%s: per-row files have different shapes; expected %s, got (first few): %s"
+                         %(label, str(dat[0].shape), str(bad)), verbose)
+
+        return np.stack(dat, axis=0)
+
+    @staticmethod
+    def load_xarray_set_np(base_dir:str, fnames:[str], variables:list[str]=None,
+                           engine:str=None, verbose:int=0)->np.array:
+        '''
+        Load a set of xarray-readable files (one example per file), e.g. a table whose
+        'File' column lists NetCDF files the same way core50 lists image files.
+
+        :param base_dir: Base directory from which the file names are relative to (--dataset_indirect_directory)
+        :param fnames: List of file names (one per table row)
+        :param variables: Variables to read from every file (None = all data variables, in file order)
+        :param engine: xarray backend engine (None = let xarray choose)
+        :param verbose: Verbosity level for error reporting
+        :return: Numpy array, N x <variable shape> x C   (C = number of variables)
+        '''
+        dat = [SuperDataSet.load_xarray_np(base_dir, f, variables, engine, verbose) for f in fnames]
+        return SuperDataSet._stack_sample_arrays(dat, fnames, 'xarray', verbose)
+
+    @staticmethod
+    def load_xarray_np(base_dir:str, fname:str, variables:list[str]=None,
+                       engine:str=None, verbose:int=0)->np.array:
+        '''
+        Load a single xarray-readable file that holds exactly one example.
+
+        Each selected variable becomes one channel (trailing axis), e.g. two variables
+        on an 8x8 grid -> array of shape (8, 8, 2), just like an RGB image is (rows, cols, 3).
+        '''
+        # Lazy import: xarray is only a requirement when this file type is actually used
+        import xarray as xr
+
+        path = fname if base_dir is None else os.path.join(base_dir, fname)
+        if not os.path.exists(path):
+            handle_error("xarray: file not found: %s"%path, verbose)
+
+        # Context manager closes the file; .values materializes the data before closing
+        with xr.open_dataset(path, engine=engine) as ds:
+            names = list(ds.data_vars) if variables is None else list(variables)
+            missing = set(names) - set(ds.variables)
+            if len(missing) > 0:
+                handle_error("xarray: variables %s are missing from %s"%(str(missing), path), verbose)
+
+            arrays = [ds[n].values for n in names]
+
+        # All variables of one example must share a shape to be stacked as channels
+        if len({a.shape for a in arrays}) > 1:
+            handle_error("xarray: variables in %s have different shapes %s"
+                         %(path, str({n: a.shape for n, a in zip(names, arrays)})), verbose)
+
+        return np.stack(arrays, axis=-1)
+
+    def load_plugin_set_np(self, base_dir:str, fnames:[str], variables:list[str]=None)->np.array:
         '''
         Load a set of files with a plugin.  We assume that all objects are the same size
 
         :param base_dir: Base directory from which the file names are relative to
         :param fnames: List of file names
+        :param variables: Optional variable list passed through to plugins that read named fields
         :return: Numpy array, N x ...
         
         '''
-        dat = [self.load_plugin_np(base_dir, f) for f in fnames]
+        dat = [self.load_plugin_np(base_dir, f, variables=variables) for f in fnames]
+        return SuperDataSet._stack_sample_arrays(dat, fnames, 'plugin', self.args.verbose)
 
-        return np.stack(dat, axis = 0)
-
-    def load_plugin_np(self, base_dir:str, fname:str)->np.array:
+    def load_plugin_np(self, base_dir:str, fname:str, variables:list[str]=None)->np.array:
         '''
-        Load a single file using a plugin
+        Load a single file using a plugin registered with role='nd_array_loader'.
         '''
         if self.plugin_manager is None:
-            # TODO: is this the right check and error message?
             handle_error(
                 "input/output_column_file_type='plugin' requires that the plugin manager is configured.\n",
                 self.args.verbose
             )
 
-        print_debug(f"load_plugin_np: delegating to plugin", 1, self.args.debug)
+        print_debug(f"load_plugin_np: delegating '{fname}' to nd_array_loader plugin", 2, self.args.debug)
 
-        # TOOD: need file name!
         result = self.plugin_manager.apply_plugins(
             'nd_array_loader',
             debug_level=self.args.debug,
             args=self.args,
-            dataset_directory=self.args.dataset_directory,
+            dataset_directory=base_dir if base_dir is not None else self.args.dataset_directory,
             file_name=fname,
+            variables=variables,
         )
 
         data = result.get('data')
+        if data is None:
+            handle_error(
+                f"nd_array_loader plugin returned no 'data' for '{fname}'. "
+                "Add a plugin with role='nd_array_loader' to --plugin_list "
+                "(for NetCDF/HDF5 files, use the built-in --data_inputs_file_type=xarray instead).",
+                self.args.verbose,
+            )
 
         return data
 
@@ -2473,7 +2895,7 @@ class SuperDataSet:
 
         return ins, outs, weights
 
-def load_generic_plugin_np(self, base_dir:str, fname:str)->np.array:
+    def load_generic_plugin_np(self, base_dir:str, fname:str)->np.array:
         '''
         Load a single file using a plugin.  
         This single file will provide ins, outs, and weights.  Each is either 
@@ -2497,7 +2919,7 @@ def load_generic_plugin_np(self, base_dir:str, fname:str)->np.array:
             'ins_outs_weights_loader',
             debug_level=self.args.debug,
             args=self.args,
-            dataset_directory=base_dir,
+            dataset_directory=base_dir if base_dir is not None else self.args.dataset_directory,
             file_name=fname,
         )
 

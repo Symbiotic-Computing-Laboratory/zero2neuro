@@ -1,0 +1,23 @@
+--data_format=plugin
+--data_representation=numpy
+
+--data_files
+data/weather_2020.nc 0
+data/weather_2021.nc 1
+data/weather_2022.nc 2
+data/weather_2023.nc 3
+
+--data_fold_split=group-by-file
+--data_set_type=holistic-cross-validation
+--data_n_folds=4
+
+--data_inputs
+temperature
+humidity
+wind_speed
+
+--data_outputs
+mosquito_count
+
+--plugin_list
+netcdf_loader-dataloader, engine=netcdf4,sample_dim=time

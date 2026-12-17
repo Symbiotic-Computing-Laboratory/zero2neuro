@@ -82,6 +82,8 @@ class PluginManager:
 
     def apply_plugins(self, role, debug_level=0, **kwargs):
         '''Executes all registered plugins matching the specified execution role.'''
+        # Forward debug_level in kwargs so plugins can gate their own print_debug calls
+        kwargs['debug_level'] = debug_level
         for plugin in self.plugins:
             if plugin.role == role:
                 result = plugin.call(**kwargs)

@@ -114,7 +114,7 @@ def create_parser(description='Zero2Neuro'):
     parser.add_argument('--dataset_indirect_directory', type=str, default=None, help='Indirect data set location (e.g., image location)')
     parser.add_argument('--training_mode', type=str, default=None, help='EXPIRED')
 
-    parser.add_argument('--data_format', type=str, default=None, help='Incoming format for the data (tabular, pickle, tf-dataset, plugin)')
+    parser.add_argument('--data_format', type=str, default=None, help='Incoming format for the data (tabular, pickle, xarray, tf-dataset, plugin)')
     parser.add_argument('--data_representation', type=str, default='numpy', help='Internal format for the data (numpy, tf-dataset)')
     # TOOD: fix set of options
     parser.add_argument('--data_split', type=str, default=None, help='Deprecated')
@@ -135,11 +135,13 @@ def create_parser(description='Zero2Neuro'):
     
     parser.add_argument('--data_inputs', nargs='+', type=str, default=None, help='Columns in the table that are inputs')
     parser.add_argument('--data_inputs_file_name', type=str, default=None, help='Column in the table that is a file name (image)')
-    parser.add_argument('--data_inputs_file_type', type=str, default='image', help='File type for individual examples (image, npy, plugin)')
+    parser.add_argument('--data_inputs_file_type', type=str, default='image', help='File type for individual examples (image, npy, xarray, plugin)')
+    parser.add_argument('--data_inputs_file_variables', nargs='+', type=str, default=None, help='For data_inputs_file_type=xarray: variables to read from each file (default: all data variables); each becomes one channel')
     
     parser.add_argument('--data_outputs', nargs='+', type=str, default=None, help='Columns in the table that are outputs')
     parser.add_argument('--data_outputs_file_name', type=str, default=None, help='Column in the table that is a file name (image)')
-    parser.add_argument('--data_outputs_file_type', type=str, default='image', help='File type for individual examples (image, npy, plugin)')
+    parser.add_argument('--data_outputs_file_type', type=str, default='image', help='File type for individual examples (image, npy, xarray, plugin)')
+    parser.add_argument('--data_outputs_file_variables', nargs='+', type=str, default=None, help='For data_outputs_file_type=xarray: variables to read from each file (default: all data variables); each becomes one channel')
 
     parser.add_argument('--data_generic_file_name', type=str, default=None, help='Column in the table that is a file name for both inputs and outputs')
     parser.add_argument('--data_generic_file_type', type=str, default='plugin', help='File type for individual input/output examples (plugin)')
@@ -159,6 +161,10 @@ def create_parser(description='Zero2Neuro'):
     parser.add_argument('--tabular_column_range', nargs=2, type=int, default=None, help='Column range that contains the headers/data ([10,15] means use columns 10,11,12,13,14,15)')
     parser.add_argument('--tabular_column_list', nargs='+', type=int, default=None, help='List of column range that contain the headers/data')
     parser.add_argument('--tabular_encoding', type=str, default=None, help='Character encoding of tabular file')
+
+    # For xarray data (--data_format=xarray or --data_*_file_type=xarray)
+    parser.add_argument('--xarray_sample_dim', type=str, default=None, help='xarray: dimension that indexes the examples (moved to axis 0; also used to stack files that cannot be aligned by coordinates). Default: axis 0 of each variable')
+    parser.add_argument('--xarray_engine', type=str, default=None, help='xarray: backend engine for reading files (e.g., netcdf4, h5netcdf, scipy). Default: chosen by xarray')
 
     
     parser.add_argument('--data_output_sparse_categorical', action='store_true', help='Translate output column into sparse categorical representation')

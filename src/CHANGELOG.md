@@ -2,6 +2,13 @@
 
 Use inverse order
 
+## v0.12.3 2026-12-17
+* Added built-in xarray data format (--data_format=xarray) with support for single files and file ranges (--xarray_sample_dim, --xarray_engine)
+* Added support for loading individual xarray/NetCDF files per example in tabular datasets (--data_inputs_file_type=xarray, --data_outputs_file_type=xarray)
+* Extended the NetCDF loader plugin to handle multiple files, coordinate merging, and automatic fold grouping
+* Fixed bugs in tabular per-example file loading (npy and plugin) and plugin debug/categorical forwarding
+* Added NetCDF examples and documentation (netcdf_sample_table, netcdf_multifile, climate, and parity)
+
 ## v0.12.2 2026-11-23 Andrew H. Fagg
 * Added --log_DS_set_TYPE to allow for selection of different TYPES (ins, outs, preds) for DS (training, validation, testing)
 * Added --conv_pool_type (either max or average); determines the type of pooling in a CNN stack

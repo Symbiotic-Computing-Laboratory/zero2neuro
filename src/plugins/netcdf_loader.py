@@ -10,6 +10,14 @@ This plugin seamlessly reads NetCDF (.nc, .nc4, .h5) files and returns structure
 - **Multidimensional Flattening**: Automatically flattens multi-dimensional variables (e.g., time x lat x lon) 
   so they always return as standard (Examples, Features) matrices.
 - **Categorical Support**: Works with built-in tabular categorical conversions out of the box.
+- **Multiple Files**: Each `--data_files` entry may be a single file or a wildcard pattern
+  (e.g. `data/*.nc`). All files matched by one entry are merged into one data table
+  (`combine=by_coords` lines them up by their coordinates; `combine=concat` stacks them
+  along `sample_dim` in file-name order). One entry always produces exactly one data table,
+  so file-level group numbers (`data/site_A_*.nc 0`) keep working.
+- **Automatic Groups**: `group_by=time.year` (or any coordinate / variable name) turns the
+  values of that coordinate into fold numbers 0..K-1, for use with
+  `--data_fold_split group-by-example`.
 
 ### Configuration Example:
 ```text
@@ -23,12 +31,15 @@ engine=netcdf4
 --data_inputs feature1 feature2
 --data_outputs label
 ```
+
+See `examples/netcdf_multifile/README.md` for a full walk-through of multi-file loading.
 '''
 
 import os
 import numpy as np
 import xarray as xr
 
+from dataset import SuperDataSet
 from plugin_base import GenericPlugin, require
 from zero2neuro_debug import handle_error, print_debug
 
@@ -47,7 +58,8 @@ def _infer_engine(path: str) -> str:
 
 class netcdf_loader(GenericPlugin):
     '''
-    Loads a single NetCDF file and extracts features, targets, and metadata based on CLI flags.
+    Loads one or more NetCDF files (including wildcard patterns) and extracts features,
+    targets, and metadata as numpy arrays aligned with Zero2Neuro's tabular contract.
     '''
 
     def __init__(self):
@@ -75,6 +87,18 @@ class netcdf_loader(GenericPlugin):
         self.parser.add_argument(
             '--preserve_dims', action='store_true',
             help='Do not flatten spatial dimensions (useful for CNN/Conv3D models).'
+        )
+        self.parser.add_argument(
+            '--combine', type=str, default='by_coords', choices=['by_coords', 'concat'],
+            help='How to merge several files matched by one --data_files entry. '
+                 'by_coords (default): line files up by their coordinates (handles files split by time, '
+                 'space or variable). concat: stack files along sample_dim in file-name order.'
+        )
+        self.parser.add_argument(
+            '--group_by', type=str, default=None,
+            help='Create per-example fold numbers from a coordinate or variable, e.g. time.year, '
+                 'time.month or site. Unique values are mapped to 0..K-1 in sorted order. '
+                 'Use with --data_fold_split group-by-example.'
         )
 
     @staticmethod
@@ -141,7 +165,7 @@ class netcdf_loader(GenericPlugin):
 
     @staticmethod
     def _apply_categorical(ds: 'xr.Dataset', categorical_translation: list | None, path: str, verbose: int) -> 'xr.Dataset':
-        '''Applies dictionary-based string-to-integer mappings for categorical variables.'''
+        '''Applies dictionary-based string-to-integer mappings via SuperDataSet's shared helper.'''
         if not categorical_translation:
             return ds
 
@@ -149,67 +173,127 @@ class netcdf_loader(GenericPlugin):
             if var not in ds:
                 continue
 
-            arr = ds[var].values
-            mapped = np.vectorize(lambda x: tr_dict.get(str(x), -999))(arr)
-
-            if np.any(mapped == -999):
-                failed = np.unique(arr[mapped == -999]).tolist()
-                handle_error(f"Categorical mapping failed for '{var}' in '{path}'. Unmapped values: {failed}", verbose)
-
+            mapped = SuperDataSet._map_categorical_array(
+                ds[var].values, var, tr_dict, label=path, verbose=verbose
+            )
             ds[var] = xr.DataArray(mapped, dims=ds[var].dims, coords=ds[var].coords, attrs=ds[var].attrs)
 
         return ds
 
+    @staticmethod
+    def _resolve_files(dataset_directory: str | None, file_path: str, verbose: int) -> list[str]:
+        '''Resolve one --data_files entry (literal path or glob pattern) via SuperDataSet's shared helper.'''
+        return SuperDataSet._xarray_resolve_paths(
+            file_path, verbose=verbose, dataset_path=dataset_directory
+        )
+
+    def _open_datasets(self, paths: list[str], debug_level: int, verbose: int) -> 'xr.Dataset':
+        '''
+        Open all resolved files and merge them via SuperDataSet._xarray_open_dataset(),
+        adding netcdf_loader's extension-based engine detection and auto decode_times.
+        '''
+        # Dotted group_by specs (e.g. "time.year") rely on xarray's .dt accessor,
+        # which requires CF time decoding to be enabled even if --decode_times wasn't passed.
+        decode_times = self.args.decode_times or (
+            self.args.group_by is not None and '.' in self.args.group_by
+        )
+
+        def _pick_engine(p: str) -> str:
+            if self.args.engine in (None, 'auto'):
+                return _infer_engine(p)
+            return self.args.engine
+
+        return SuperDataSet._xarray_open_dataset(
+            paths,
+            sample_dim=self.args.sample_dim,
+            engine=_pick_engine,
+            group=self.args.group,
+            decode_times=decode_times,
+            combine=self.args.combine,
+            verbose=verbose,
+            debug_level=debug_level,
+        )
+
+    @staticmethod
+    def _compute_group_by(ds: 'xr.Dataset', group_by: str, label: str, verbose: int) -> np.ndarray:
+        '''
+        Derive per-example fold IDs (0..K-1) from a coordinate/variable or .dt accessor.
+        Unique values are sorted deterministically via np.unique so fold IDs stay reproducible.
+        '''
+        if '.' in group_by:
+            # Handle datetime-style accessors such as "time.year" or "time.month"
+            coord_name, attr = group_by.split('.', 1)
+            if coord_name not in ds.variables:
+                handle_error(
+                    f"netcdf_loader: group_by coordinate '{coord_name}' not found in '{label}'.",
+                    verbose,
+                )
+            try:
+                vals = getattr(ds[coord_name].dt, attr).values
+            except Exception as exc:
+                handle_error(
+                    f"netcdf_loader: could not evaluate group_by='{group_by}' on '{label}': {exc}",
+                    verbose,
+                )
+        else:
+            # Plain variable or coordinate name (e.g. "site" or "station_id")
+            if group_by not in ds.variables:
+                handle_error(
+                    f"netcdf_loader: group_by variable '{group_by}' not found in '{label}'.",
+                    verbose,
+                )
+            vals = ds[group_by].values
+
+        # Map sorted unique labels to contiguous 0..K-1 integers for group-by-example splitting
+        _, group_ids = np.unique(vals, return_inverse=True)
+        return group_ids.astype(int)
+
     def call(self, **kwargs) -> dict:
         '''
-        Main execution step. Opens the NetCDF file(s), maps data, and packages it for the engine.
+        Main execution step. Opens each NetCDF entry (single file or wildcard group),
+        merges if needed, and returns one 6-tuple per --data_files entry like the tabular loader.
         '''
         args = require(kwargs, 'args')
-        
+
         dataset_directory = kwargs.get('dataset_directory')
         debug_level = kwargs.get('debug_level', 0)
         categorical_translation = kwargs.get('categorical_translation')
 
         data = []
 
-        for file_path in getattr(args, 'data_files', []):
-            path = self._full_path(dataset_directory, file_path)
-            if not os.path.exists(path):
-                handle_error(f"netcdf_loader: file not found: '{path}'", args.verbose)
+        # One --data_files entry always yields one data tuple so file-level --data_groups stay aligned
+        for file_entry in getattr(args, 'data_files', []):
+            paths = self._resolve_files(dataset_directory, file_entry, args.verbose)
+            label = file_entry if len(paths) == 1 else f"{file_entry} ({len(paths)} files)"
+            print_debug(f"netcdf_loader: resolved '{file_entry}' -> {len(paths)} file(s)", 1, debug_level)
 
-            # Detect and set engine
-            engine = self.args.engine
-            if engine in (None, 'auto'):
-                engine = _infer_engine(path)
-
-            print_debug(f"netcdf_loader: opening '{path}' (engine={engine})", 1, debug_level)
-
-            # Open the file
-            open_kw = {'engine': engine, 'decode_times': self.args.decode_times}
-            if self.args.group: 
-                open_kw['group'] = self.args.group
-                
-            ds = xr.open_dataset(path, **open_kw)
+            ds = self._open_datasets(paths, debug_level, args.verbose)
 
             # Process data
-            ds = self._apply_categorical(ds, categorical_translation, path, args.verbose)
+            ds = self._apply_categorical(ds, categorical_translation, label, args.verbose)
             dim = self.args.sample_dim
             p_dims = self.args.preserve_dims
 
-            ins = self._stack_vars(ds, getattr(args, 'data_inputs', []) or [], path, 'inputs', dim, p_dims)
-            outs = self._stack_vars(ds, getattr(args, 'data_outputs', []) or [], path, 'outputs', dim, p_dims)
+            ins = self._stack_vars(ds, getattr(args, 'data_inputs', []) or [], label, 'inputs', dim, p_dims)
+            outs = self._stack_vars(ds, getattr(args, 'data_outputs', []) or [], label, 'outputs', dim, p_dims)
 
             weights_var = getattr(args, 'data_weights', None)
-            weights = self._extract_var(ds, weights_var, path, dim, p_dims).squeeze() if weights_var else None
+            weights = self._extract_var(ds, weights_var, label, dim, p_dims).squeeze() if weights_var else None
 
+            # Explicit --data_groups variable takes precedence; otherwise compute folds from group_by
             groups_var = getattr(args, 'data_groups', None)
-            groups = self._extract_var(ds, groups_var, path, dim, p_dims).squeeze().astype(int) if groups_var else None
+            if groups_var:
+                groups = self._extract_var(ds, groups_var, label, dim, p_dims).squeeze().astype(int)
+            elif self.args.group_by:
+                groups = self._compute_group_by(ds, self.args.group_by, label, args.verbose)
+            else:
+                groups = None
 
             tag_names = getattr(args, 'data_tag_examples', None) or []
-            tags = {name: self._extract_var(ds, name, path, dim, p_dims).squeeze() for name in tag_names} if tag_names else None
+            tags = {name: self._extract_var(ds, name, label, dim, p_dims).squeeze() for name in tag_names} if tag_names else None
 
             stratify_var = getattr(args, 'data_stratify', None)
-            stratify = self._extract_var(ds, stratify_var, path, dim, p_dims).squeeze() if stratify_var else None
+            stratify = self._extract_var(ds, stratify_var, label, dim, p_dims).squeeze() if stratify_var else None
 
             ds.close()
 
@@ -219,9 +303,9 @@ class netcdf_loader(GenericPlugin):
                 f"groups={getattr(groups,'shape',None)} stratify={getattr(stratify,'shape',None)}",
                 1, debug_level
             )
-            
+
             if ins is None:
-                handle_error(f"netcdf_loader returned no 'ins' array for file '{file_path}'.", args.verbose)
+                handle_error(f"netcdf_loader returned no 'ins' array for '{file_entry}'.", args.verbose)
 
             data.append((ins, outs, weights, tags, groups, stratify))
 

@@ -19,7 +19,7 @@ from keras.utils import plot_model
 
 
 
-VERSION = "0.12.2"
+VERSION = "0.12.3"
 GITHUB = "https://github.com/Symbiotic-Computing-Laboratory/zero2neuro"
 AI2ES = "NSF AI Institute for Research on Trustworthy AI in Weather, Climate, and Coastal Oceanography"
 
@@ -87,6 +87,10 @@ def compatibility_checks(args):
             "Data-loader plugins (e.g. netcdf_loader) return numpy arrays.",
             args.verbose
         )
+
+    # The xarray loader converts every variable into numpy arrays (same as pickle)
+    if args.data_format == 'xarray' and args.data_representation != 'numpy':
+        handle_error("--data_format='xarray' requires --data_representation=numpy.", args.verbose)
 
     if args.rotation is not None:
         handle_error("rotation is expired.  Use data_rotation instead", args.verbose)
