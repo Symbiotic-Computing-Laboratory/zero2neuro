@@ -1,0 +1,23 @@
+# 2D CNN for (8, 8, 2) per-sample NetCDF grids
+--network_type=cnn
+--input_shape
+8
+8
+2
+--conv_kernel_size
+3
+3
+--conv_padding=same
+--conv_number_filters
+8
+16
+--conv_activation=elu
+--conv_pool_size
+0
+2
+--number_hidden_units
+16
+--hidden_activation=elu
+--output_shape
+1
+--output_activation=linear

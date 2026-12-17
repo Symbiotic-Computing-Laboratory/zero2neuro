@@ -1,0 +1,24 @@
+# Table-of-NetCDF example (same structure as examples/core50, using the built-in xarray reader)
+--data_format=tabular
+--data_file=samples.csv
+
+# Column in samples.csv that gives the NetCDF file for each sample
+--data_inputs_file_name=File
+--data_inputs_file_type=xarray
+
+# Variables read from every file; each becomes one channel -> ins shape (N, 8, 8, 2)
+--data_inputs_file_variables
+temperature
+humidity
+
+# Directory that the filenames in 'File' are relative to
+--dataset_indirect_directory=samples
+
+# Target column from samples.csv
+--data_outputs=mosquito_count
+
+# 5-fold random cross-validation
+--data_fold_split=random
+--data_n_folds=5
+--data_set_type=holistic-cross-validation
+

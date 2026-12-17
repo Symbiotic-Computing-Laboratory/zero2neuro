@@ -1,0 +1,9 @@
+--experiment_name=netcdf_sample_table
+--data_rotation=0
+--loss=mse
+--metrics
+mae
+--learning_rate=0.005
+--epochs=10
+--results_path=./results
+--output_file_base={args.experiment_name}_R{args.data_rotation:02d}
