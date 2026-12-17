@@ -19,7 +19,7 @@ This example shows how to load a dataset split across multiple NetCDF (`.nc`) fi
 
 ## How the Data Is Organized
 
-[`generate_data.py`](generate_data.py) creates four yearly NetCDF files under [`data/`](data):
+The dataset is stored as four yearly NetCDF files under [`data/`](data):
 
 | File | Samples (`time`) | Fold group | Variables inside |
 |---|---|---|---|
@@ -48,17 +48,9 @@ All **240 samples** are loaded and rotated across **4 folds** (`2` training, `1`
 
 From `zero2neuro/examples/netcdf_multifile/`:
 
-1. *(Optional)* Regenerate the synthetic NetCDF files:
-   ```bat
-   ..\..\..\.venv\Scripts\python.exe generate_data.py
-   ```
-
-2. Run training and cross-validation (**Command Prompt / `cmd.exe`**):
-   ```bat
-   ..\..\..\.venv\Scripts\python.exe ..\..\src\zero2neuro.py @data_explicit.txt @network.txt @experiment.txt -vvv --force
-   ```
-
-   *(In **PowerShell**, quote the `@` arguments: `"@data_explicit.txt" "@network.txt" "@experiment.txt"`.)*
+```bash
+python $ZERO2NEURO_PATH/zero2neuro.py @data_explicit.txt @experiment.txt @network.txt -vvv --force
+```
 
 ---
 

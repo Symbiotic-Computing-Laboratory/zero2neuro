@@ -44,16 +44,14 @@ Because there are only 16 total combinations in the truth table, all 16 rows are
 From `zero2neuro/examples/parity/`:
 
 1. *(Optional)* Regenerate `parity.nc`:
-   ```bat
-   ..\..\..\.venv\Scripts\python.exe generate_data.py
+   ```bash
+   python generate_data.py
    ```
 
-2. Run training (**Command Prompt / `cmd.exe`**):
-   ```bat
-   ..\..\..\.venv\Scripts\python.exe ..\..\src\zero2neuro.py @data_config.txt @network_config.txt @experiment_config.txt -vvv --force
+2. Run training:
+   ```bash
+   python $ZERO2NEURO_PATH/zero2neuro.py @data_config.txt @experiment_config.txt @network_config.txt -vvv --force
    ```
-
-   *(In **PowerShell**, quote the `@` arguments: `"@data_config.txt" "@network_config.txt" "@experiment_config.txt"`.)*
 
 ---
 

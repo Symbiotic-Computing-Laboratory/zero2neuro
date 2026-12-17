@@ -17,7 +17,7 @@ This example mirrors [Core 50 Image Recognition](../core50/README.md), except ea
 
 ## How the Data Is Organized
 
-[`generate_data.py`](generate_data.py) creates two things:
+The dataset has two parts:
 
 1. **Per-sample NetCDF files ([`samples/`](samples)):**
    100 files (`sample_000.nc` … `sample_099.nc`). Each file holds **one single example** on an `8 x 8` (`lat x lon`) grid with three variables: `temperature`, `humidity`, and `wind_speed`.
@@ -51,17 +51,9 @@ Zero2Neuro reads `samples.csv`, opens each `samples/<File>` through `SuperDataSe
 
 From `zero2neuro/examples/netcdf_sample_table/`:
 
-1. *(Optional)* Regenerate `samples.csv` and `samples/*.nc`:
-   ```bat
-   ..\..\..\.venv\Scripts\python.exe generate_data.py
-   ```
-
-2. Run training and cross-validation (**Command Prompt / `cmd.exe`**):
-   ```bat
-   ..\..\..\.venv\Scripts\python.exe ..\..\src\zero2neuro.py @data.txt @network.txt @experiment.txt -vvv --force
-   ```
-
-   *(In **PowerShell**, quote the `@` arguments: `"@data.txt" "@network.txt" "@experiment.txt"`.)*
+```bash
+python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt -vvv --force
+```
 
 Results are written to `results/netcdf_sample_table_R00_results.pkl`.
 
