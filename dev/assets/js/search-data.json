@@ -526,7 +526,7 @@
   },"75": {
     "doc": "Multi-File NetCDF Plugin Loader",
     "title": "How the Data Is Organized",
-    "content": "generate_data.py creates four yearly NetCDF files under data/: . | File | Samples (time) | Fold group | Variables inside | . | data/weather_2020.nc | 60 days (2020-05-01 …) | 0 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2021.nc | 60 days (2021-05-01 …) | 1 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2022.nc | 60 days (2022-05-01 …) | 2 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2023.nc | 60 days (2023-05-01 …) | 3 | temperature, humidity, wind_speed, mosquito_count | . All 240 samples are loaded and rotated across 4 folds (2 training, 1 validation, 1 testing) for holistic cross-validation. ",
+    "content": "The dataset is stored as four yearly NetCDF files under data/: . | File | Samples (time) | Fold group | Variables inside | . | data/weather_2020.nc | 60 days (2020-05-01 …) | 0 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2021.nc | 60 days (2021-05-01 …) | 1 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2022.nc | 60 days (2022-05-01 …) | 2 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2023.nc | 60 days (2023-05-01 …) | 3 | temperature, humidity, wind_speed, mosquito_count | . All 240 samples are loaded and rotated across 4 folds (2 training, 1 validation, 1 testing) for holistic cross-validation. ",
     "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#how-the-data-is-organized",
     
     "relUrl": "/examples/netcdf_multifile/README.html#how-the-data-is-organized"
@@ -540,7 +540,7 @@
   },"77": {
     "doc": "Multi-File NetCDF Plugin Loader",
     "title": "How to Run",
-    "content": "From zero2neuro/examples/netcdf_multifile/: . | (Optional) Regenerate the synthetic NetCDF files: ..\\..\\..\\.venv\\Scripts\\python.exe generate_data.py . | Run training and cross-validation (Command Prompt / cmd.exe): ..\\..\\..\\.venv\\Scripts\\python.exe ..\\..\\src\\zero2neuro.py @data_explicit.txt @network.txt @experiment.txt -vvv --force . (In PowerShell, quote the @ arguments: \"@data_explicit.txt\" \"@network.txt\" \"@experiment.txt\".) . | . ",
+    "content": "From zero2neuro/examples/netcdf_multifile/: . python $ZERO2NEURO_PATH/zero2neuro.py @data_explicit.txt @experiment.txt @network.txt -vvv --force . ",
     "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#how-to-run",
     
     "relUrl": "/examples/netcdf_multifile/README.html#how-to-run"
@@ -589,7 +589,7 @@
   },"84": {
     "doc": "4-Bit Parity (NetCDF Plugin)",
     "title": "How to Run",
-    "content": "From zero2neuro/examples/parity/: . | (Optional) Regenerate parity.nc: ..\\..\\..\\.venv\\Scripts\\python.exe generate_data.py . | Run training (Command Prompt / cmd.exe): ..\\..\\..\\.venv\\Scripts\\python.exe ..\\..\\src\\zero2neuro.py @data_config.txt @network_config.txt @experiment_config.txt -vvv --force . (In PowerShell, quote the @ arguments: \"@data_config.txt\" \"@network_config.txt\" \"@experiment_config.txt\".) . | . ",
+    "content": "From zero2neuro/examples/parity/: . | (Optional) Regenerate parity.nc: python generate_data.py . | Run training: python $ZERO2NEURO_PATH/zero2neuro.py @data_config.txt @experiment_config.txt @network_config.txt -vvv --force . | . ",
     "url": "/zero2neuro/dev/examples/parity/README.html#how-to-run",
     
     "relUrl": "/examples/parity/README.html#how-to-run"
@@ -673,21 +673,21 @@
   },"96": {
     "doc": "4D Climate Spatiotemporal NetCDF",
     "title": "How the Data Is Organized",
-    "content": "generate_4d_data.py builds climate_4d.nc, a synthetic 4D NetCDF dataset with 10 samples, where each sample is a 24 x 5 x 5 spatiotemporal cube (24 hours × 5 latitudes × 5 longitudes): . | Variable | Role | Raw NetCDF shape | . | temperature | Input feature | (10, 24, 5, 5) | . | humidity | Input feature | (10, 24, 5, 5) | . | mosquito_count | Target output | (10, 24, 5, 5) | . All 10 samples live in one file and are used as a fixed training set (--data_fold_split=identity, --data_set_type=fixed). ",
+    "content": "| Variable | Role | Raw NetCDF shape | . | temperature | Input feature | (10, 24, 5, 5) | . | humidity | Input feature | (10, 24, 5, 5) | . | mosquito_count | Target output | (10, 24, 5, 5) | . All 10 samples live in one file and are used as a fixed training set (--data_fold_split=identity, --data_set_type=fixed). ",
     "url": "/zero2neuro/dev/examples/climate/README.html#how-the-data-is-organized",
     
     "relUrl": "/examples/climate/README.html#how-the-data-is-organized"
   },"97": {
     "doc": "4D Climate Spatiotemporal NetCDF",
     "title": "Two Ways to Run This Example",
-    "content": "1. Flattened Fully Connected Network . | Data (data_config.txt): uses netcdf_loader-dataloader, engine=netcdf4,sample_dim=sample. Without preserve_dims, netcdf_loader flattens (24, 5, 5) × 2 inputs into 1200 features and (24, 5, 5) × 1 target into 600 outputs. | Network (network_config.txt): --network_type=fully_connected with --input_shape 1200, hidden layers 256 128 64 32, and --output_shape 600. | ..\\..\\..\\.venv\\Scripts\\python.exe ..\\..\\src\\zero2neuro.py @data_config.txt @network_config.txt @experiment_config.txt --force . 2. 4D Spatial-Temporal Conv3D (Custom Network Plugin) . | Data (data_config_4d_plugin.txt): adds preserve_dims to netcdf_loader, keeping the full shape (10, 24, 5, 5, 2) for inputs and (10, 24, 5, 5, 1) for outputs. | Network (network_config_plugin.txt): sets --network_type plugin and points custom_network_builder to my_network.py, which builds a 4-layer Conv3D model for --input_shape 24 5 5 2 → --output_shape 24 5 5 1. | ..\\..\\..\\.venv\\Scripts\\python.exe ..\\..\\src\\zero2neuro.py @data_config_4d_plugin.txt @network_config_plugin.txt @experiment_config.txt --force . (Run from zero2neuro/examples/climate/. In PowerShell, wrap @... arguments in quotes, e.g., \"@data_config.txt\".) . ",
+    "content": "1. Flattened Fully Connected Network . | Data (data_config.txt): uses netcdf_loader-dataloader, engine=netcdf4,sample_dim=sample. Without preserve_dims, netcdf_loader flattens (24, 5, 5) × 2 inputs into 1200 features and (24, 5, 5) × 1 target into 600 outputs. | Network (network_config.txt): --network_type=fully_connected with --input_shape 1200, hidden layers 256 128 64 32, and --output_shape 600. | . python $ZERO2NEURO_PATH/zero2neuro.py @data_config.txt @experiment_config.txt @network_config.txt -vvv --force . 2. 4D Spatial-Temporal Conv3D (Custom Network Plugin) . | Data (data_config_4d_plugin.txt): adds preserve_dims to netcdf_loader, keeping the full shape (10, 24, 5, 5, 2) for inputs and (10, 24, 5, 5, 1) for outputs. | Network (network_config_plugin.txt): sets --network_type plugin and points custom_network_builder to my_network.py, which builds a 4-layer Conv3D model for --input_shape 24 5 5 2 → --output_shape 24 5 5 1. | . python $ZERO2NEURO_PATH/zero2neuro.py @data_config_4d_plugin.txt @experiment_config.txt @network_config_plugin.txt -vvv --force . (Run from zero2neuro/examples/climate/.) . ",
     "url": "/zero2neuro/dev/examples/climate/README.html#two-ways-to-run-this-example",
     
     "relUrl": "/examples/climate/README.html#two-ways-to-run-this-example"
   },"98": {
     "doc": "4D Climate Spatiotemporal NetCDF",
     "title": "Supporting Files",
-    "content": ". | experiment_config.txt — MSE loss, MAE metric, learning rate 0.001, 100 epochs, saving results to ./results/climate_4d_results.pkl. | preserve_dims_explanation.md — step-by-step math behind 1200 / 600 (flattened) vs. (24, 5, 5, 2) (preserve_dims). | generate_4d_data.py — run ..\\..\\..\\.venv\\Scripts\\python.exe generate_4d_data.py if you want to regenerate climate_4d.nc. | . ",
+    "content": ". | experiment_config.txt — MSE loss, MAE metric, learning rate 0.001, 100 epochs, saving results to ./results/climate_4d_results.pkl. | preserve_dims_explanation.md — step-by-step math behind 1200 / 600 (flattened) vs. (24, 5, 5, 2) (preserve_dims). | . ",
     "url": "/zero2neuro/dev/examples/climate/README.html#supporting-files",
     
     "relUrl": "/examples/climate/README.html#supporting-files"
@@ -862,7 +862,7 @@
   },"123": {
     "doc": "NetCDF Sample Table (core50 Style)",
     "title": "How the Data Is Organized",
-    "content": "generate_data.py creates two things: . | Per-sample NetCDF files (samples/): 100 files (sample_000.nc … sample_099.nc). Each file holds one single example on an 8 x 8 (lat x lon) grid with three variables: temperature, humidity, and wind_speed. | Index table (samples.csv): One row per example linking the filename to its target value: File,mosquito_count sample_000.nc,61.073 sample_001.nc,57.4281 ... | . Zero2Neuro reads samples.csv, opens each samples/&lt;File&gt; through SuperDataSet.load_xarray_np(), stacks the requested variables as channels (8, 8, 2), and builds the full (100, 8, 8, 2) input tensor. ",
+    "content": "The dataset has two parts: . | Per-sample NetCDF files (samples/): 100 files (sample_000.nc … sample_099.nc). Each file holds one single example on an 8 x 8 (lat x lon) grid with three variables: temperature, humidity, and wind_speed. | Index table (samples.csv): One row per example linking the filename to its target value: File,mosquito_count sample_000.nc,61.073 sample_001.nc,57.4281 ... | . Zero2Neuro reads samples.csv, opens each samples/&lt;File&gt; through SuperDataSet.load_xarray_np(), stacks the requested variables as channels (8, 8, 2), and builds the full (100, 8, 8, 2) input tensor. ",
     "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#how-the-data-is-organized",
     
     "relUrl": "/examples/netcdf_sample_table/README.html#how-the-data-is-organized"
@@ -876,7 +876,7 @@
   },"125": {
     "doc": "NetCDF Sample Table (core50 Style)",
     "title": "How to Run",
-    "content": "From zero2neuro/examples/netcdf_sample_table/: . | (Optional) Regenerate samples.csv and samples/*.nc: ..\\..\\..\\.venv\\Scripts\\python.exe generate_data.py . | Run training and cross-validation (Command Prompt / cmd.exe): ..\\..\\..\\.venv\\Scripts\\python.exe ..\\..\\src\\zero2neuro.py @data.txt @network.txt @experiment.txt -vvv --force . (In PowerShell, quote the @ arguments: \"@data.txt\" \"@network.txt\" \"@experiment.txt\".) . | . Results are written to results/netcdf_sample_table_R00_results.pkl. ",
+    "content": "From zero2neuro/examples/netcdf_sample_table/: . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt -vvv --force . Results are written to results/netcdf_sample_table_R00_results.pkl. ",
     "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#how-to-run",
     
     "relUrl": "/examples/netcdf_sample_table/README.html#how-to-run"
