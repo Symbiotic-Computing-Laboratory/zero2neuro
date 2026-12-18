@@ -15,6 +15,7 @@ Diagnosis:B,M
 --data_inputs
 radius1
 texture1
+perimeter1
 area1
 smoothness1
 compactness1
