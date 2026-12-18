@@ -1,6 +1,6 @@
 --network_type=fully_connected
 --input_shape
-29
+30
 --number_hidden_units
 20
 10
