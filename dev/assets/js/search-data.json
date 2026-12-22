@@ -1,269 +1,269 @@
 {"0": {
-    "doc": "Tabular Test",
-    "title": "Test: different header row and data columns using XOR problem",
-    "content": " ",
-    "url": "/zero2neuro/dev/tests/tabular_test/README.html#test-different-header-row-and-data-columns-using-xor-problem",
-    
-    "relUrl": "/tests/tabular_test/README.html#test-different-header-row-and-data-columns-using-xor-problem"
-  },"1": {
-    "doc": "Tabular Test",
-    "title": "Data",
-    "content": ". | XOR Data: xor_data.csv | Data configuration: data1.txt: provides a range of columns to extract from the CSV file | Data configuration: data2.txt: provides a list of columns to extract | . ",
-    "url": "/zero2neuro/dev/tests/tabular_test/README.html#data",
-    
-    "relUrl": "/tests/tabular_test/README.html#data"
-  },"2": {
-    "doc": "Tabular Test",
-    "title": "Network",
-    "content": ". | Two binary inputs | Two hidden layers: 20 and 10 hidden units | One binary output | Network configuration: network.txt | . ",
-    "url": "/zero2neuro/dev/tests/tabular_test/README.html#network",
-    
-    "relUrl": "/tests/tabular_test/README.html#network"
-  },"3": {
-    "doc": "Tabular Test",
-    "title": "Training Details",
-    "content": ". | experiment.txt | . ",
-    "url": "/zero2neuro/dev/tests/tabular_test/README.html#training-details",
-    
-    "relUrl": "/tests/tabular_test/README.html#training-details"
-  },"4": {
-    "doc": "Tabular Test",
-    "title": "Training Process: Command Line",
-    "content": "Execute from the tests/tabular_test/ directory: . python $NEURO_REPOSITORY_PATH/zero2neuro/src/zero2neuro.py @network.txt @data.txt @experiment.txt -vvv . ",
-    "url": "/zero2neuro/dev/tests/tabular_test/README.html#training-process-command-line",
-    
-    "relUrl": "/tests/tabular_test/README.html#training-process-command-line"
-  },"5": {
-    "doc": "Tabular Test",
-    "title": "Training Process: SLURM Batch File",
-    "content": ". | File: batch.sh | . ",
-    "url": "/zero2neuro/dev/tests/tabular_test/README.html#training-process-slurm-batch-file",
-    
-    "relUrl": "/tests/tabular_test/README.html#training-process-slurm-batch-file"
-  },"6": {
-    "doc": "Tabular Test",
-    "title": "Tabular Test",
-    "content": " ",
-    "url": "/zero2neuro/dev/tests/tabular_test/README.html",
-    
-    "relUrl": "/tests/tabular_test/README.html"
-  },"7": {
-    "doc": "Tabular Weights Test",
-    "title": "Test: sample weights in tabular data",
-    "content": " ",
-    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#test-sample-weights-in-tabular-data",
-    
-    "relUrl": "/tests/tabular_weights_test/README.html#test-sample-weights-in-tabular-data"
-  },"8": {
-    "doc": "Tabular Weights Test",
-    "title": "Data",
-    "content": ". | XOR Data: xor_data.csv | Data configuration: data.txt | The weights are set such that the model should learn to accurately predict the first 3 examples. The fourth example has zero weight, so its error does not factor into the loss (and the model will typically assign a 1 as the output). However, the metrics take all examples into account, so we expect loss to go to zero, but the metrics will reflect the error in the last example. | . ",
-    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#data",
-    
-    "relUrl": "/tests/tabular_weights_test/README.html#data"
-  },"9": {
-    "doc": "Tabular Weights Test",
-    "title": "Network",
-    "content": ". | Two binary inputs | Two hidden layers: 20 and 10 hidden units | One binary output | Network configuration: network.txt | . ",
-    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#network",
-    
-    "relUrl": "/tests/tabular_weights_test/README.html#network"
-  },"10": {
-    "doc": "Tabular Weights Test",
-    "title": "Training Details",
-    "content": ". | experiment.txt | . ",
-    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#training-details",
-    
-    "relUrl": "/tests/tabular_weights_test/README.html#training-details"
-  },"11": {
-    "doc": "Tabular Weights Test",
-    "title": "Training Process: Command Line",
-    "content": "Used for testing (assuming that the python environment is already active): ./exec.sh . ",
-    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#training-process-command-line",
-    
-    "relUrl": "/tests/tabular_weights_test/README.html#training-process-command-line"
-  },"12": {
-    "doc": "Tabular Weights Test",
-    "title": "Training Process: SLURM Batch File",
-    "content": ". | File: batch.sh | . ",
-    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#training-process-slurm-batch-file",
-    
-    "relUrl": "/tests/tabular_weights_test/README.html#training-process-slurm-batch-file"
-  },"13": {
-    "doc": "Tabular Weights Test",
-    "title": "Tabular Weights Test",
-    "content": " ",
-    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html",
-    
-    "relUrl": "/tests/tabular_weights_test/README.html"
-  },"14": {
-    "doc": "Data Conversion Test",
-    "title": "Test: Internal Data Format: TF-Dataset",
-    "content": "After each table is loaded, it is converted to a TF-Dataset for subsequent processing . ",
-    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#test-internal-data-format-tf-dataset",
-    
-    "relUrl": "/tests/data_conversion_test/README.html#test-internal-data-format-tf-dataset"
-  },"15": {
-    "doc": "Data Conversion Test",
-    "title": "Data",
-    "content": ". | XOR Data: xor_data.xlsx: 2 sheets | Data configuration: data1.txt: Use a single sheet for one table | Data configuration: data2.txt: Use two sheets: one for training, the other for validation | Data configuration: data2.txt: Use three sheets: one each for training, validation, and testing | . ",
-    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#data",
-    
-    "relUrl": "/tests/data_conversion_test/README.html#data"
-  },"16": {
-    "doc": "Data Conversion Test",
-    "title": "Network",
-    "content": ". | Two binary inputs | Two hidden layers: 20 and 10 hidden units | One binary output | Network configuration: network.txt | . ",
-    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#network",
-    
-    "relUrl": "/tests/data_conversion_test/README.html#network"
-  },"17": {
-    "doc": "Data Conversion Test",
-    "title": "Training Details",
-    "content": ". | experiment.txt | . ",
-    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#training-details",
-    
-    "relUrl": "/tests/data_conversion_test/README.html#training-details"
-  },"18": {
-    "doc": "Data Conversion Test",
-    "title": "Training Process: Command Line",
-    "content": "Execute from the tests/tabular_xlsx_test/ directory: ./exec1.sh OR ./exec2.sh OR ./exec3.sh . ",
-    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#training-process-command-line",
-    
-    "relUrl": "/tests/data_conversion_test/README.html#training-process-command-line"
-  },"19": {
-    "doc": "Data Conversion Test",
-    "title": "Training Process: SLURM Batch File",
-    "content": ". | File: batch.sh | . ",
-    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#training-process-slurm-batch-file",
-    
-    "relUrl": "/tests/data_conversion_test/README.html#training-process-slurm-batch-file"
-  },"20": {
-    "doc": "Data Conversion Test",
-    "title": "Data Conversion Test",
-    "content": " ",
-    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html",
-    
-    "relUrl": "/tests/data_conversion_test/README.html"
-  },"21": {
-    "doc": "Tabular XLSX Test",
-    "title": "Test: different header row and data columns using XOR problem",
-    "content": " ",
-    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#test-different-header-row-and-data-columns-using-xor-problem",
-    
-    "relUrl": "/tests/tabular_xlsx_test/README.html#test-different-header-row-and-data-columns-using-xor-problem"
-  },"22": {
-    "doc": "Tabular XLSX Test",
-    "title": "Data",
-    "content": ". | XOR Data: xor_data.xlsx: 2 sheets | Data configuration: data1.txt: Use a single sheet for one table | Data configuration: data2.txt: Use two sheets: one for training, the other for validation | Data configuration: data3.txt: Use three sheets: one each for training, validation, and testing | . ",
-    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#data",
-    
-    "relUrl": "/tests/tabular_xlsx_test/README.html#data"
-  },"23": {
-    "doc": "Tabular XLSX Test",
-    "title": "Network",
-    "content": ". | Two binary inputs | Two hidden layers: 20 and 10 hidden units | One binary output | Network configuration: network.txt | . ",
-    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#network",
-    
-    "relUrl": "/tests/tabular_xlsx_test/README.html#network"
-  },"24": {
-    "doc": "Tabular XLSX Test",
-    "title": "Training Details",
-    "content": ". | experiment.txt | . ",
-    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#training-details",
-    
-    "relUrl": "/tests/tabular_xlsx_test/README.html#training-details"
-  },"25": {
-    "doc": "Tabular XLSX Test",
-    "title": "Training Process: Command Line",
-    "content": "Execute from the tests/tabular_xlsx_test/ directory: ./exec1.sh OR ./exec2.sh OR ./exec3.sh . ",
-    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#training-process-command-line",
-    
-    "relUrl": "/tests/tabular_xlsx_test/README.html#training-process-command-line"
-  },"26": {
-    "doc": "Tabular XLSX Test",
-    "title": "Training Process: SLURM Batch File",
-    "content": ". | File: batch.sh | . ",
-    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#training-process-slurm-batch-file",
-    
-    "relUrl": "/tests/tabular_xlsx_test/README.html#training-process-slurm-batch-file"
-  },"27": {
-    "doc": "Tabular XLSX Test",
-    "title": "Tabular XLSX Test",
-    "content": " ",
-    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html",
-    
-    "relUrl": "/tests/tabular_xlsx_test/README.html"
-  },"28": {
     "doc": "Categorical Variables Test",
     "title": "Zero2Neuro Test: Categorical Variables",
     "content": "Testing the translation of categorical variables into integers . ",
     "url": "/zero2neuro/dev/tests/categorical_vars/README.html#zero2neuro-test-categorical-variables",
     
     "relUrl": "/tests/categorical_vars/README.html#zero2neuro-test-categorical-variables"
-  },"29": {
+  },"1": {
     "doc": "Categorical Variables Test",
     "title": "Case 1",
     "content": ". | Translate T/F into 1 and 0. | data.txt | xor_data.csv | . ",
     "url": "/zero2neuro/dev/tests/categorical_vars/README.html#case-1",
     
     "relUrl": "/tests/categorical_vars/README.html#case-1"
-  },"30": {
+  },"2": {
     "doc": "Categorical Variables Test",
     "title": "Case 2",
     "content": ". | Output class values are 31 or 32. Translate 31/32 into 1 and 0 (this is a test of having integers in the column) | data2.txt | xor_data2.csv | . ",
     "url": "/zero2neuro/dev/tests/categorical_vars/README.html#case-2",
     
     "relUrl": "/tests/categorical_vars/README.html#case-2"
-  },"31": {
+  },"3": {
     "doc": "Categorical Variables Test",
     "title": "Case 3",
     "content": ". | Using pickle files as inputs | Translate T/F into 1 and 0. | data_p.txt | data_p.pkl: Converted from data.csv using csv2python.py (see bin dir) | . ",
     "url": "/zero2neuro/dev/tests/categorical_vars/README.html#case-3",
     
     "relUrl": "/tests/categorical_vars/README.html#case-3"
-  },"32": {
+  },"4": {
     "doc": "Categorical Variables Test",
     "title": "Case 4",
     "content": ". | Using pickle files as inputs | Output class values are 31 or 32. Translate 31/32 into 1 and 0 (this is a test of having integers in the column) | data_p2.txt | data_p2.pkl: Converted from data2.csv using csv2python.py (see bin dir) | . ",
     "url": "/zero2neuro/dev/tests/categorical_vars/README.html#case-4",
     
     "relUrl": "/tests/categorical_vars/README.html#case-4"
-  },"33": {
+  },"5": {
     "doc": "Categorical Variables Test",
     "title": "Network",
     "content": ". | Two binary inputs | Two hidden layers: 20 and 10 hidden units | One binary output | Network configuration: network.txt | . ",
     "url": "/zero2neuro/dev/tests/categorical_vars/README.html#network",
     
     "relUrl": "/tests/categorical_vars/README.html#network"
-  },"34": {
+  },"6": {
     "doc": "Categorical Variables Test",
     "title": "Training Details",
     "content": ". | experiment.txt | . ",
     "url": "/zero2neuro/dev/tests/categorical_vars/README.html#training-details",
     
     "relUrl": "/tests/categorical_vars/README.html#training-details"
-  },"35": {
+  },"7": {
     "doc": "Categorical Variables Test",
     "title": "Training Process: SLURM Batch File",
     "content": ". | File: batch.sh | . ",
     "url": "/zero2neuro/dev/tests/categorical_vars/README.html#training-process-slurm-batch-file",
     
     "relUrl": "/tests/categorical_vars/README.html#training-process-slurm-batch-file"
-  },"36": {
+  },"8": {
     "doc": "Categorical Variables Test",
     "title": "Training Command (example)",
     "content": "python $ZERO2NEURO_PATH/zero2neuro.py @network.txt @data.txt @experiment.txt -vvv . ",
     "url": "/zero2neuro/dev/tests/categorical_vars/README.html#training-command-example",
     
     "relUrl": "/tests/categorical_vars/README.html#training-command-example"
-  },"37": {
+  },"9": {
     "doc": "Categorical Variables Test",
     "title": "Categorical Variables Test",
     "content": " ",
     "url": "/zero2neuro/dev/tests/categorical_vars/README.html",
     
     "relUrl": "/tests/categorical_vars/README.html"
+  },"10": {
+    "doc": "Tabular XLSX Test",
+    "title": "Test: different header row and data columns using XOR problem",
+    "content": " ",
+    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#test-different-header-row-and-data-columns-using-xor-problem",
+    
+    "relUrl": "/tests/tabular_xlsx_test/README.html#test-different-header-row-and-data-columns-using-xor-problem"
+  },"11": {
+    "doc": "Tabular XLSX Test",
+    "title": "Data",
+    "content": ". | XOR Data: xor_data.xlsx: 2 sheets | Data configuration: data1.txt: Use a single sheet for one table | Data configuration: data2.txt: Use two sheets: one for training, the other for validation | Data configuration: data3.txt: Use three sheets: one each for training, validation, and testing | . ",
+    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#data",
+    
+    "relUrl": "/tests/tabular_xlsx_test/README.html#data"
+  },"12": {
+    "doc": "Tabular XLSX Test",
+    "title": "Network",
+    "content": ". | Two binary inputs | Two hidden layers: 20 and 10 hidden units | One binary output | Network configuration: network.txt | . ",
+    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#network",
+    
+    "relUrl": "/tests/tabular_xlsx_test/README.html#network"
+  },"13": {
+    "doc": "Tabular XLSX Test",
+    "title": "Training Details",
+    "content": ". | experiment.txt | . ",
+    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#training-details",
+    
+    "relUrl": "/tests/tabular_xlsx_test/README.html#training-details"
+  },"14": {
+    "doc": "Tabular XLSX Test",
+    "title": "Training Process: Command Line",
+    "content": "Execute from the tests/tabular_xlsx_test/ directory: ./exec1.sh OR ./exec2.sh OR ./exec3.sh . ",
+    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#training-process-command-line",
+    
+    "relUrl": "/tests/tabular_xlsx_test/README.html#training-process-command-line"
+  },"15": {
+    "doc": "Tabular XLSX Test",
+    "title": "Training Process: SLURM Batch File",
+    "content": ". | File: batch.sh | . ",
+    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html#training-process-slurm-batch-file",
+    
+    "relUrl": "/tests/tabular_xlsx_test/README.html#training-process-slurm-batch-file"
+  },"16": {
+    "doc": "Tabular XLSX Test",
+    "title": "Tabular XLSX Test",
+    "content": " ",
+    "url": "/zero2neuro/dev/tests/tabular_xlsx_test/README.html",
+    
+    "relUrl": "/tests/tabular_xlsx_test/README.html"
+  },"17": {
+    "doc": "Tabular Test",
+    "title": "Test: different header row and data columns using XOR problem",
+    "content": " ",
+    "url": "/zero2neuro/dev/tests/tabular_test/README.html#test-different-header-row-and-data-columns-using-xor-problem",
+    
+    "relUrl": "/tests/tabular_test/README.html#test-different-header-row-and-data-columns-using-xor-problem"
+  },"18": {
+    "doc": "Tabular Test",
+    "title": "Data",
+    "content": ". | XOR Data: xor_data.csv | Data configuration: data1.txt: provides a range of columns to extract from the CSV file | Data configuration: data2.txt: provides a list of columns to extract | . ",
+    "url": "/zero2neuro/dev/tests/tabular_test/README.html#data",
+    
+    "relUrl": "/tests/tabular_test/README.html#data"
+  },"19": {
+    "doc": "Tabular Test",
+    "title": "Network",
+    "content": ". | Two binary inputs | Two hidden layers: 20 and 10 hidden units | One binary output | Network configuration: network.txt | . ",
+    "url": "/zero2neuro/dev/tests/tabular_test/README.html#network",
+    
+    "relUrl": "/tests/tabular_test/README.html#network"
+  },"20": {
+    "doc": "Tabular Test",
+    "title": "Training Details",
+    "content": ". | experiment.txt | . ",
+    "url": "/zero2neuro/dev/tests/tabular_test/README.html#training-details",
+    
+    "relUrl": "/tests/tabular_test/README.html#training-details"
+  },"21": {
+    "doc": "Tabular Test",
+    "title": "Training Process: Command Line",
+    "content": "Execute from the tests/tabular_test/ directory: . python $NEURO_REPOSITORY_PATH/zero2neuro/src/zero2neuro.py @network.txt @data.txt @experiment.txt -vvv . ",
+    "url": "/zero2neuro/dev/tests/tabular_test/README.html#training-process-command-line",
+    
+    "relUrl": "/tests/tabular_test/README.html#training-process-command-line"
+  },"22": {
+    "doc": "Tabular Test",
+    "title": "Training Process: SLURM Batch File",
+    "content": ". | File: batch.sh | . ",
+    "url": "/zero2neuro/dev/tests/tabular_test/README.html#training-process-slurm-batch-file",
+    
+    "relUrl": "/tests/tabular_test/README.html#training-process-slurm-batch-file"
+  },"23": {
+    "doc": "Tabular Test",
+    "title": "Tabular Test",
+    "content": " ",
+    "url": "/zero2neuro/dev/tests/tabular_test/README.html",
+    
+    "relUrl": "/tests/tabular_test/README.html"
+  },"24": {
+    "doc": "Data Conversion Test",
+    "title": "Test: Internal Data Format: TF-Dataset",
+    "content": "After each table is loaded, it is converted to a TF-Dataset for subsequent processing . ",
+    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#test-internal-data-format-tf-dataset",
+    
+    "relUrl": "/tests/data_conversion_test/README.html#test-internal-data-format-tf-dataset"
+  },"25": {
+    "doc": "Data Conversion Test",
+    "title": "Data",
+    "content": ". | XOR Data: xor_data.xlsx: 2 sheets | Data configuration: data1.txt: Use a single sheet for one table | Data configuration: data2.txt: Use two sheets: one for training, the other for validation | Data configuration: data2.txt: Use three sheets: one each for training, validation, and testing | . ",
+    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#data",
+    
+    "relUrl": "/tests/data_conversion_test/README.html#data"
+  },"26": {
+    "doc": "Data Conversion Test",
+    "title": "Network",
+    "content": ". | Two binary inputs | Two hidden layers: 20 and 10 hidden units | One binary output | Network configuration: network.txt | . ",
+    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#network",
+    
+    "relUrl": "/tests/data_conversion_test/README.html#network"
+  },"27": {
+    "doc": "Data Conversion Test",
+    "title": "Training Details",
+    "content": ". | experiment.txt | . ",
+    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#training-details",
+    
+    "relUrl": "/tests/data_conversion_test/README.html#training-details"
+  },"28": {
+    "doc": "Data Conversion Test",
+    "title": "Training Process: Command Line",
+    "content": "Execute from the tests/tabular_xlsx_test/ directory: ./exec1.sh OR ./exec2.sh OR ./exec3.sh . ",
+    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#training-process-command-line",
+    
+    "relUrl": "/tests/data_conversion_test/README.html#training-process-command-line"
+  },"29": {
+    "doc": "Data Conversion Test",
+    "title": "Training Process: SLURM Batch File",
+    "content": ". | File: batch.sh | . ",
+    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html#training-process-slurm-batch-file",
+    
+    "relUrl": "/tests/data_conversion_test/README.html#training-process-slurm-batch-file"
+  },"30": {
+    "doc": "Data Conversion Test",
+    "title": "Data Conversion Test",
+    "content": " ",
+    "url": "/zero2neuro/dev/tests/data_conversion_test/README.html",
+    
+    "relUrl": "/tests/data_conversion_test/README.html"
+  },"31": {
+    "doc": "Tabular Weights Test",
+    "title": "Test: sample weights in tabular data",
+    "content": " ",
+    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#test-sample-weights-in-tabular-data",
+    
+    "relUrl": "/tests/tabular_weights_test/README.html#test-sample-weights-in-tabular-data"
+  },"32": {
+    "doc": "Tabular Weights Test",
+    "title": "Data",
+    "content": ". | XOR Data: xor_data.csv | Data configuration: data.txt | The weights are set such that the model should learn to accurately predict the first 3 examples. The fourth example has zero weight, so its error does not factor into the loss (and the model will typically assign a 1 as the output). However, the metrics take all examples into account, so we expect loss to go to zero, but the metrics will reflect the error in the last example. | . ",
+    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#data",
+    
+    "relUrl": "/tests/tabular_weights_test/README.html#data"
+  },"33": {
+    "doc": "Tabular Weights Test",
+    "title": "Network",
+    "content": ". | Two binary inputs | Two hidden layers: 20 and 10 hidden units | One binary output | Network configuration: network.txt | . ",
+    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#network",
+    
+    "relUrl": "/tests/tabular_weights_test/README.html#network"
+  },"34": {
+    "doc": "Tabular Weights Test",
+    "title": "Training Details",
+    "content": ". | experiment.txt | . ",
+    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#training-details",
+    
+    "relUrl": "/tests/tabular_weights_test/README.html#training-details"
+  },"35": {
+    "doc": "Tabular Weights Test",
+    "title": "Training Process: Command Line",
+    "content": "Used for testing (assuming that the python environment is already active): ./exec.sh . ",
+    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#training-process-command-line",
+    
+    "relUrl": "/tests/tabular_weights_test/README.html#training-process-command-line"
+  },"36": {
+    "doc": "Tabular Weights Test",
+    "title": "Training Process: SLURM Batch File",
+    "content": ". | File: batch.sh | . ",
+    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html#training-process-slurm-batch-file",
+    
+    "relUrl": "/tests/tabular_weights_test/README.html#training-process-slurm-batch-file"
+  },"37": {
+    "doc": "Tabular Weights Test",
+    "title": "Tabular Weights Test",
+    "content": " ",
+    "url": "/zero2neuro/dev/tests/tabular_weights_test/README.html",
+    
+    "relUrl": "/tests/tabular_weights_test/README.html"
   },"38": {
     "doc": "Pickle Test",
     "title": "Test: Pickle Data File Examples",
@@ -314,642 +314,642 @@
     
     "relUrl": "/tests/pickle_test/README.html"
   },"45": {
-    "doc": "Daily Rainfall Retrieval",
-    "title": "Daily Rainfall Prediction using Oklahoma Mesonet Data",
-    "content": "The data used in this example comes from the Oklahoma Mesonet, from 1994-2000, which is a network of enviromental monitoring stations around the state of Oklahoma. These monitoring stations provide high quality enviromental measurements and the goal of this example is to use those variables (e.g., temperature, humidity, dewpoint, wind speed) to predict rainfall. We approach this problem in two different ways: . | Regression: Predict the exact rainfall in inches | Classification: Predict whether it rained or not | . Modeling like this is popular in both meterology and agriculture where rainfall predictions could benefit flood watches/warnings and crop managment. ",
-    "url": "/zero2neuro/dev/examples/mesonet/README.html#daily-rainfall-prediction-using-oklahoma-mesonet-data",
-    
-    "relUrl": "/examples/mesonet/README.html#daily-rainfall-prediction-using-oklahoma-mesonet-data"
-  },"46": {
-    "doc": "Daily Rainfall Retrieval",
-    "title": "Data",
-    "content": ". | Source | Regression Dataset | Classification Dataset | . The dataset includes: . | Time (YEAR/MONTH/DAY) | Enviromental variables | Binary rainfall indicator, classification only (RAINED, NO_RAIN) | . ",
-    "url": "/zero2neuro/dev/examples/mesonet/README.html#data",
-    
-    "relUrl": "/examples/mesonet/README.html#data"
-  },"47": {
-    "doc": "Daily Rainfall Retrieval",
-    "title": "Data Configuration",
-    "content": ". | Data Configuration File | . Note: . | Regression only: All inputs are numerical, so no tokenization or embedding is required | This is a subsampled and cleaned up dataset, the notebook for cleaning the dataset is included. | . ",
-    "url": "/zero2neuro/dev/examples/mesonet/README.html#data-configuration",
-    
-    "relUrl": "/examples/mesonet/README.html#data-configuration"
-  },"48": {
-    "doc": "Daily Rainfall Retrieval",
-    "title": "Prediction with Enviromental Data",
-    "content": "Enviromental data is both temporal and spatial as the data comes from different times and locations. The relationships between certain variables, like dew point and atmospheric pressure, can influence rainfall. Unlike sequenced data this dataset is made of indepedent numerical values. However, this problem can be rearranged to take into account prior weather via the data variables. ",
-    "url": "/zero2neuro/dev/examples/mesonet/README.html#prediction-with-enviromental-data",
-    
-    "relUrl": "/examples/mesonet/README.html#prediction-with-enviromental-data"
-  },"49": {
-    "doc": "Daily Rainfall Retrieval",
-    "title": "Networks",
-    "content": "We’ve provided a fully connected architecture for regression and classification: . | Fully Connected Network . | A standard deep neural network using dense layers to learn relationships between the enviromental variables | Is by default regression but can be made into a classification model by passing in the classification override file after the three argument files | . | . ",
-    "url": "/zero2neuro/dev/examples/mesonet/README.html#networks",
-    
-    "relUrl": "/examples/mesonet/README.html#networks"
-  },"50": {
-    "doc": "Daily Rainfall Retrieval",
-    "title": "Notes",
-    "content": "This example helps highlight how a single dataset can support multiple machine learning tasks . | Predicting exact rainfall (regression) | Predicting rainfall occurence (classification) | . ",
-    "url": "/zero2neuro/dev/examples/mesonet/README.html#notes",
-    
-    "relUrl": "/examples/mesonet/README.html#notes"
-  },"51": {
-    "doc": "Daily Rainfall Retrieval",
-    "title": "Interactive Notebook Tutorial",
-    "content": "Tutorial Notebook . ",
-    "url": "/zero2neuro/dev/examples/mesonet/README.html#interactive-notebook-tutorial",
-    
-    "relUrl": "/examples/mesonet/README.html#interactive-notebook-tutorial"
-  },"52": {
-    "doc": "Daily Rainfall Retrieval",
-    "title": "Daily Rainfall Retrieval",
-    "content": " ",
-    "url": "/zero2neuro/dev/examples/mesonet/README.html",
-    
-    "relUrl": "/examples/mesonet/README.html"
-  },"53": {
-    "doc": "4D Climate Spatiotemporal NetCDF",
-    "title": "Example: Spatiotemporal Regression on 4D Climate NetCDF Data",
-    "content": "This example shows how to train models on multi-dimensional NetCDF grids ((samples, time, lat, lon)) using Zero2Neuro plugins—comparing a flattened fully connected baseline against a custom 3D convolutional network that preserves time and space. | Loader used: Plugin (src/plugins/netcdf_loader.py, role dataloader). | Network used: . | Standard mode: Core --network_type=fully_connected (flattened vectors). | 4D plugin mode: Plugin (src/plugins/custom_network_builder.py) loading my_network.py (Conv3D). | . | Problem type: Regression (predict mosquito_count across every (time, lat, lon) grid cell from temperature and humidity). | . ",
-    "url": "/zero2neuro/dev/examples/climate/README.html#example-spatiotemporal-regression-on-4d-climate-netcdf-data",
-    
-    "relUrl": "/examples/climate/README.html#example-spatiotemporal-regression-on-4d-climate-netcdf-data"
-  },"54": {
-    "doc": "4D Climate Spatiotemporal NetCDF",
-    "title": "How the Data Is Organized",
-    "content": "| Variable | Role | Raw NetCDF shape | . | temperature | Input feature | (10, 24, 5, 5) | . | humidity | Input feature | (10, 24, 5, 5) | . | mosquito_count | Target output | (10, 24, 5, 5) | . All 10 samples live in one file and are used as a fixed training set (--data_fold_split=identity, --data_set_type=fixed). ",
-    "url": "/zero2neuro/dev/examples/climate/README.html#how-the-data-is-organized",
-    
-    "relUrl": "/examples/climate/README.html#how-the-data-is-organized"
-  },"55": {
-    "doc": "4D Climate Spatiotemporal NetCDF",
-    "title": "Two Ways to Run This Example",
-    "content": "1. Flattened Fully Connected Network . | Data (data_config.txt): uses netcdf_loader-dataloader, engine=netcdf4,sample_dim=sample. Without preserve_dims, netcdf_loader flattens (24, 5, 5) × 2 inputs into 1200 features and (24, 5, 5) × 1 target into 600 outputs. | Network (network_config.txt): --network_type=fully_connected with --input_shape 1200, hidden layers 256 128 64 32, and --output_shape 600. | . python $ZERO2NEURO_PATH/zero2neuro.py @data_config.txt @experiment_config.txt @network_config.txt -vvv --force . 2. 4D Spatial-Temporal Conv3D (Custom Network Plugin) . | Data (data_config_4d_plugin.txt): adds preserve_dims to netcdf_loader, keeping the full shape (10, 24, 5, 5, 2) for inputs and (10, 24, 5, 5, 1) for outputs. | Network (network_config_plugin.txt): sets --network_type plugin and points custom_network_builder to my_network.py, which builds a 4-layer Conv3D model for --input_shape 24 5 5 2 → --output_shape 24 5 5 1. | . python $ZERO2NEURO_PATH/zero2neuro.py @data_config_4d_plugin.txt @experiment_config.txt @network_config_plugin.txt -vvv --force . (Run from zero2neuro/examples/climate/.) . ",
-    "url": "/zero2neuro/dev/examples/climate/README.html#two-ways-to-run-this-example",
-    
-    "relUrl": "/examples/climate/README.html#two-ways-to-run-this-example"
-  },"56": {
-    "doc": "4D Climate Spatiotemporal NetCDF",
-    "title": "Supporting Files",
-    "content": ". | experiment_config.txt — MSE loss, MAE metric, learning rate 0.001, 100 epochs, saving results to ./results/climate_4d_results.pkl. | preserve_dims_explanation.md — step-by-step math behind 1200 / 600 (flattened) vs. (24, 5, 5, 2) (preserve_dims). | . ",
-    "url": "/zero2neuro/dev/examples/climate/README.html#supporting-files",
-    
-    "relUrl": "/examples/climate/README.html#supporting-files"
-  },"57": {
-    "doc": "4D Climate Spatiotemporal NetCDF",
-    "title": "4D Climate Spatiotemporal NetCDF",
-    "content": " ",
-    "url": "/zero2neuro/dev/examples/climate/README.html",
-    
-    "relUrl": "/examples/climate/README.html"
-  },"58": {
-    "doc": "NetCDF Sample Table (core50 Style)",
-    "title": "Example: Predicting from a Table of NetCDF Samples (core50 Style)",
-    "content": "This example mirrors Core 50 Image Recognition, except each row in the index CSV points to a 2D NetCDF spatial grid instead of a PNG image. | Loader used: Core only (src/dataset.py) — no plugin required. | Problem type: Spatial regression (predict mosquito_count from an 8 x 8 weather grid). | Model type: 2D Convolutional Neural Network ((8, 8, 2) -&gt; 1). | . ",
-    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#example-predicting-from-a-table-of-netcdf-samples-core50-style",
-    
-    "relUrl": "/examples/netcdf_sample_table/README.html#example-predicting-from-a-table-of-netcdf-samples-core50-style"
-  },"59": {
-    "doc": "NetCDF Sample Table (core50 Style)",
-    "title": "How the Data Is Organized",
-    "content": "The dataset has two parts: . | Per-sample NetCDF files (samples/): 100 files (sample_000.nc … sample_099.nc). Each file holds one single example on an 8 x 8 (lat x lon) grid with three variables: temperature, humidity, and wind_speed. | Index table (samples.csv): One row per example linking the filename to its target value: File,mosquito_count sample_000.nc,61.073 sample_001.nc,57.4281 ... | . Zero2Neuro reads samples.csv, opens each samples/&lt;File&gt; through SuperDataSet.load_xarray_np(), stacks the requested variables as channels (8, 8, 2), and builds the full (100, 8, 8, 2) input tensor. ",
-    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#how-the-data-is-organized",
-    
-    "relUrl": "/examples/netcdf_sample_table/README.html#how-the-data-is-organized"
-  },"60": {
-    "doc": "NetCDF Sample Table (core50 Style)",
-    "title": "Configuration Files",
-    "content": ". | Data (data.txt): . | Uses --data_format=tabular with --data_file=samples.csv. | Sets --data_inputs_file_name=File and --data_inputs_file_type=xarray (instead of the default image). | Sets --dataset_indirect_directory=samples so filenames in File resolve inside samples/. | Selects two of the three NetCDF variables with --data_inputs_file_variables temperature humidity. (Leave this flag out to load every data variable in the file, giving (100, 8, 8, 3).) | Reads --data_outputs mosquito_count directly from samples.csv and splits randomly into 5 folds. | . | Network (network.txt): 2D CNN (input_shape 8 8 2) with two 3x3 conv layers (8, 16 filters), pooling, a 16-unit dense layer, and 1 linear output. | Experiment (experiment.txt): MSE loss, MAE metric, learning rate 0.005, 10 epochs, saving results to ./results/. | . ",
-    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#configuration-files",
-    
-    "relUrl": "/examples/netcdf_sample_table/README.html#configuration-files"
-  },"61": {
-    "doc": "NetCDF Sample Table (core50 Style)",
-    "title": "How to Run",
-    "content": "From zero2neuro/examples/netcdf_sample_table/: . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt -vvv --force . Results are written to results/netcdf_sample_table_R00_results.pkl. ",
-    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#how-to-run",
-    
-    "relUrl": "/examples/netcdf_sample_table/README.html#how-to-run"
-  },"62": {
-    "doc": "NetCDF Sample Table (core50 Style)",
-    "title": "Related Examples",
-    "content": ". | Many samples per NetCDF file (no CSV index): see examples/xarray_format/ (core --data_format=xarray) or examples/netcdf_multifile/ (netcdf_loader plugin). | Same table layout with PNG images: see examples/core50/. | . ",
-    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#related-examples",
-    
-    "relUrl": "/examples/netcdf_sample_table/README.html#related-examples"
-  },"63": {
-    "doc": "NetCDF Sample Table (core50 Style)",
-    "title": "NetCDF Sample Table (core50 Style)",
-    "content": " ",
-    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html",
-    
-    "relUrl": "/examples/netcdf_sample_table/README.html"
-  },"64": {
-    "doc": "Exclusive-Or",
-    "title": "Example: Implementing the Exclusive OR (XOR) Function",
-    "content": " ",
-    "url": "/zero2neuro/dev/examples/xor/README.html#example-implementing-the-exclusive-or-xor-function",
-    
-    "relUrl": "/examples/xor/README.html#example-implementing-the-exclusive-or-xor-function"
-  },"65": {
-    "doc": "Exclusive-Or",
-    "title": "Data",
-    "content": ". | XOR Data: xor_data.csv | Data configuration: data.txt | . ",
-    "url": "/zero2neuro/dev/examples/xor/README.html#data",
-    
-    "relUrl": "/examples/xor/README.html#data"
-  },"66": {
-    "doc": "Exclusive-Or",
-    "title": "Network Details",
-    "content": ". | Two binary inputs | Two hidden layers: 20 and 10 hidden units | One binary output | Network configuration: network.txt | . ",
-    "url": "/zero2neuro/dev/examples/xor/README.html#network-details",
-    
-    "relUrl": "/examples/xor/README.html#network-details"
-  },"67": {
-    "doc": "Exclusive-Or",
-    "title": "Training Details",
-    "content": ". | experiment.txt | . ",
-    "url": "/zero2neuro/dev/examples/xor/README.html#training-details",
-    
-    "relUrl": "/examples/xor/README.html#training-details"
-  },"68": {
-    "doc": "Exclusive-Or",
-    "title": "Training Process: Command Line",
-    "content": "Execute from the examples/xor/ directory: . python $NEURO_REPOSITORY_PATH/zero2neuro/src/zero2neuro.py @network.txt @data.txt @experiment.txt -vvv . ",
-    "url": "/zero2neuro/dev/examples/xor/README.html#training-process-command-line",
-    
-    "relUrl": "/examples/xor/README.html#training-process-command-line"
-  },"69": {
-    "doc": "Exclusive-Or",
-    "title": "Training Process: SLURM Batch File",
-    "content": ". | File: batch.sh | . ",
-    "url": "/zero2neuro/dev/examples/xor/README.html#training-process-slurm-batch-file",
-    
-    "relUrl": "/examples/xor/README.html#training-process-slurm-batch-file"
-  },"70": {
-    "doc": "Exclusive-Or",
-    "title": "Scikit-Learn Models",
-    "content": ". | network_skl1.txt: Linear model (cannot solve this problem) | network_skl2.txt: Polynomial features + linear model using Linear Regression | network_skl3.txt: Polynomial features + linear model using Ridge Regression | . ",
-    "url": "/zero2neuro/dev/examples/xor/README.html#scikit-learn-models",
-    
-    "relUrl": "/examples/xor/README.html#scikit-learn-models"
-  },"71": {
-    "doc": "Exclusive-Or",
-    "title": "Interactive Notebook Tutorial",
-    "content": "Tutorial Notebook . ",
-    "url": "/zero2neuro/dev/examples/xor/README.html#interactive-notebook-tutorial",
-    
-    "relUrl": "/examples/xor/README.html#interactive-notebook-tutorial"
-  },"72": {
-    "doc": "Exclusive-Or",
-    "title": "Exclusive-Or",
-    "content": " ",
-    "url": "/zero2neuro/dev/examples/xor/README.html",
-    
-    "relUrl": "/examples/xor/README.html"
-  },"73": {
-    "doc": "Image Classification",
-    "title": "Example: Detecting Objects in Images",
-    "content": " ",
-    "url": "/zero2neuro/dev/examples/core50/README.html#example-detecting-objects-in-images",
-    
-    "relUrl": "/examples/core50/README.html#example-detecting-objects-in-images"
-  },"74": {
-    "doc": "Image Classification",
-    "title": "Overview",
-    "content": "This is a convolutional neural network image classification example. Here, we are using a small subset of the Core 50 image dataset. The data configuration file describes the full list of images to be loaded and their class labels. The images are not included as a part of this repository; there are two options: . | Download the 128x128 dataset from Core 50 | If you are on the OU Supercomputer, then the images can be accessed from: ~fagg/datasets/core50 | . ",
-    "url": "/zero2neuro/dev/examples/core50/README.html#overview",
-    
-    "relUrl": "/examples/core50/README.html#overview"
-  },"75": {
-    "doc": "Image Classification",
-    "title": "Data",
-    "content": ". | This example contains only a single data set that is used for training (i.e., no validation or testing data sets) | Configuration: images.csv | . ",
-    "url": "/zero2neuro/dev/examples/core50/README.html#data",
-    
-    "relUrl": "/examples/core50/README.html#data"
-  },"76": {
-    "doc": "Image Classification",
-    "title": "Network",
-    "content": ". | Takes in a 128x128 image with RGB color channels and classifies the image as being in one of two classes | The network architecture is a simple illustration of what can be implemented: . | 4 convolutional layers, with every other one followed with a max pooling step | A Global Max Pool step (implicit) reduces the feature arrays down to indivdual scalars | 2 hidden layers combine the features together in arbitrary ways | THe output is 2 units (one for each class) | Network description: network.txt | . | . ",
-    "url": "/zero2neuro/dev/examples/core50/README.html#network",
-    
-    "relUrl": "/examples/core50/README.html#network"
-  },"77": {
-    "doc": "Image Classification",
-    "title": "Experiment",
-    "content": ". | Loss: sparse categorical cross-entropy. This matches the fact that Class in the data file is an integer representation of the true class label. | Merics: sparse categorical accuracy | Configuration: experiment.txt | . ",
-    "url": "/zero2neuro/dev/examples/core50/README.html#experiment",
-    
-    "relUrl": "/examples/core50/README.html#experiment"
-  },"78": {
-    "doc": "Image Classification",
-    "title": "Experiment Suggestion",
-    "content": "Try training with multiple objects and see if the model stays accurate or starts confusing the objects with one another. ",
-    "url": "/zero2neuro/dev/examples/core50/README.html#experiment-suggestion",
-    
-    "relUrl": "/examples/core50/README.html#experiment-suggestion"
-  },"79": {
-    "doc": "Image Classification",
-    "title": "Image Classification",
-    "content": " ",
-    "url": "/zero2neuro/dev/examples/core50/README.html",
-    
-    "relUrl": "/examples/core50/README.html"
-  },"80": {
-    "doc": "Multi-File NetCDF Plugin Loader",
-    "title": "Example: Multi-File NetCDF Loading with the netcdf_loader Plugin",
-    "content": "This example shows how to load a dataset split across multiple NetCDF (.nc) files using the netcdf_loader plugin (--data_format=plugin) and assign each file to a cross-validation fold (group-by-file). | Loader used: Plugin (src/plugins/netcdf_loader.py, role dataloader). | Problem type: Regression (predict daily mosquito_count from 3 weather variables). | Model type: Fully connected neural network (3 -&gt; 16 -&gt; 8 -&gt; 1). | . Core vs. Plugin: If you do not need plugin-only features like group_by=time.year, HDF5 subgroups (group=), or automatic variable flattening, you can load multi-file NetCDF datasets without any plugin using core --data_format=xarray. ",
-    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#example-multi-file-netcdf-loading-with-the-netcdf_loader-plugin",
-    
-    "relUrl": "/examples/netcdf_multifile/README.html#example-multi-file-netcdf-loading-with-the-netcdf_loader-plugin"
-  },"81": {
-    "doc": "Multi-File NetCDF Plugin Loader",
-    "title": "How the Data Is Organized",
-    "content": "The dataset is stored as four yearly NetCDF files under data/: . | File | Samples (time) | Fold group | Variables inside | . | data/weather_2020.nc | 60 days (2020-05-01 …) | 0 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2021.nc | 60 days (2021-05-01 …) | 1 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2022.nc | 60 days (2022-05-01 …) | 2 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2023.nc | 60 days (2023-05-01 …) | 3 | temperature, humidity, wind_speed, mosquito_count | . All 240 samples are loaded and rotated across 4 folds (2 training, 1 validation, 1 testing) for holistic cross-validation. ",
-    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#how-the-data-is-organized",
-    
-    "relUrl": "/examples/netcdf_multifile/README.html#how-the-data-is-organized"
-  },"82": {
-    "doc": "Multi-File NetCDF Plugin Loader",
-    "title": "Configuration Files",
-    "content": ". | Data (data_explicit.txt): . | Sets --data_format=plugin and --data_representation=numpy. | Lists each file with its fold number (data/weather_2020.nc 0 … 2023.nc 3) and sets --data_fold_split=group-by-file, --data_set_type=holistic-cross-validation, --data_n_folds=4. | Loads netcdf_loader-dataloader, engine=netcdf4,sample_dim=time. | Extracts --data_inputs temperature humidity wind_speed and --data_outputs mosquito_count. | . | Network (network.txt): Fully connected network (3 -&gt; 16 -&gt; 8 -&gt; 1, ELU hidden activation, linear output). | Experiment (experiment.txt): MSE loss, MAE metric, learning rate 0.005, 10 epochs, --force, saving results to ./results/. | . ",
-    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#configuration-files",
-    
-    "relUrl": "/examples/netcdf_multifile/README.html#configuration-files"
-  },"83": {
-    "doc": "Multi-File NetCDF Plugin Loader",
-    "title": "How to Run",
-    "content": "From zero2neuro/examples/netcdf_multifile/: . python $ZERO2NEURO_PATH/zero2neuro.py @data_explicit.txt @experiment.txt @network.txt -vvv --force . ",
-    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#how-to-run",
-    
-    "relUrl": "/examples/netcdf_multifile/README.html#how-to-run"
-  },"84": {
-    "doc": "Multi-File NetCDF Plugin Loader",
-    "title": "netcdf_loader Plugin Options (--plugin_list)",
-    "content": ". | engine=netcdf4 — xarray backend (netcdf4, h5netcdf, scipy, store, or auto). | sample_dim=time — dimension representing individual examples; remaining dimensions are flattened unless preserve_dims is set. | Other optional plugin flags: . | combine=by_coords (or concat) — merge multiple files matched by a wildcard pattern (e.g. data/weather_*.nc) in --data_files. | group_by=time.year — derive per-example fold IDs 0..K-1 from a coordinate/variable for --data_fold_split=group-by-example. | group=&lt;hdf5_group&gt;, decode_times, preserve_dims (keep spatial grids intact for CNN/Conv3D models; see examples/climate/). | . | . ",
-    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#netcdf_loader-plugin-options---plugin_list",
-    
-    "relUrl": "/examples/netcdf_multifile/README.html#netcdf_loader-plugin-options---plugin_list"
-  },"85": {
-    "doc": "Multi-File NetCDF Plugin Loader",
-    "title": "Related Examples",
-    "content": ". | Core multi-file / range loading (no plugin): examples/xarray_format/. | Core CSV table of 1-sample NetCDF files (core50 style): examples/netcdf_sample_table/. | 4D spatial NetCDF + custom network plugin: examples/climate/. | . ",
-    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#related-examples",
-    
-    "relUrl": "/examples/netcdf_multifile/README.html#related-examples"
-  },"86": {
-    "doc": "Multi-File NetCDF Plugin Loader",
-    "title": "Multi-File NetCDF Plugin Loader",
-    "content": " ",
-    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html",
-    
-    "relUrl": "/examples/netcdf_multifile/README.html"
-  },"87": {
-    "doc": "Land Cover Pixel Classification",
-    "title": "Pixel Classification using Aerial Imagery Data",
-    "content": "The data used in this example comes from the Chesapeake Bay area and combines high-resolution aerial imagery from the USDA National Agriculture Imagery Program (NAIP) with high-resolution land cover labels created by the Chesapeake Conservancy. The land cover dataset contains six classes: . | Water | Tree Canopy/Forest | Low Vegetation/Field | Barren Land | Impervious (Other) | Impervious (Road) | . The goal of this example is to use the aerial imagery to predict the land cover class of each pixel in one of these images. We approach this problem as a semantic segmentation task. The model produces a classification for every pixel rather than assigning a single label to an entire image, which requires a new model architecture called a U-Net. Note: The configuration files given in this example were meant for supercomputer usage. You can download the dataset locally however you may need to change the configuration files given. ",
-    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html#pixel-classification-using-aerial-imagery-data",
-    
-    "relUrl": "/examples/chesapeake_bay/README.html#pixel-classification-using-aerial-imagery-data"
-  },"88": {
-    "doc": "Land Cover Pixel Classification",
-    "title": "Data",
-    "content": ". | Source | Online Dataset The dataset includes: | High-resolution aerial images with classes assigned to each pixel | . ",
-    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html#data",
-    
-    "relUrl": "/examples/chesapeake_bay/README.html#data"
-  },"89": {
-    "doc": "Land Cover Pixel Classification",
-    "title": "Pixel Classification",
-    "content": "Unlike more traditional image classification where one image gets one label, this problem requires each pixel inside the image to get a label. The model learns the spatial patterns in the imagery to determine which class each pixel belongs to. Because neighboring pixels are often related the model also needs to use spatial information from the surrounding pixels. This makes it a semantic segmentation problem. ",
-    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html#pixel-classification",
-    
-    "relUrl": "/examples/chesapeake_bay/README.html#pixel-classification"
-  },"90": {
-    "doc": "Land Cover Pixel Classification",
-    "title": "Networks",
-    "content": "We’ve provided a U-Net architecture for pixel level classification: . | U-Net . | A variant of a convolutional neural network designed for image segmentation | Uses an encoder to learn the spatial features from the image | Uses a decoder to predict at the original image resolution | Uses skip connections to preserve spatial information | Produces a classification prediction for each pixel in the image | . | . ",
-    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html#networks",
-    
-    "relUrl": "/examples/chesapeake_bay/README.html#networks"
-  },"91": {
-    "doc": "Land Cover Pixel Classification",
-    "title": "Notes",
-    "content": "This example showcases an image classification task where one image produces a large amount of predictions per image. ",
-    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html#notes",
-    
-    "relUrl": "/examples/chesapeake_bay/README.html#notes"
-  },"92": {
-    "doc": "Land Cover Pixel Classification",
-    "title": "Land Cover Pixel Classification",
-    "content": " ",
-    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html",
-    
-    "relUrl": "/examples/chesapeake_bay/README.html"
-  },"93": {
     "doc": "Sentiment Analysis",
     "title": "Example: Analyzing Tweets to Determine Implied Sentiment",
     "content": "The dataset used for this example is made up of 1.6 million tweets (subsampled down to 30k for PC convenience). The goal of this example is to perform natural language processing on a tweet and determine the sentiment behind the tweet, meaning whether it’s a positive or negative comment. This form of natural language processing is used often in social media algorithms to categorize posts. For instance, companies may use a sentiment analysis model that focuses on posts about their brand in order to asess their reputation based off how their consumer describes them. ",
     "url": "/zero2neuro/dev/examples/sentiment140/README.html#example-analyzing-tweets-to-determine-implied-sentiment",
     
     "relUrl": "/examples/sentiment140/README.html#example-analyzing-tweets-to-determine-implied-sentiment"
-  },"94": {
+  },"46": {
     "doc": "Sentiment Analysis",
     "title": "Data",
     "content": ". | Source | The dataset is a 30k example dataset sentiment_dataset. | The CSV structure is: . | The tweet (column: sentence) | Whether the sentiment is positive (1) or negative (0) (column: sentiment) | . | . ",
     "url": "/zero2neuro/dev/examples/sentiment140/README.html#data",
     
     "relUrl": "/examples/sentiment140/README.html#data"
-  },"95": {
+  },"47": {
     "doc": "Sentiment Analysis",
     "title": "Data Configuration",
     "content": ". | Data Configuration File | . ",
     "url": "/zero2neuro/dev/examples/sentiment140/README.html#data-configuration",
     
     "relUrl": "/examples/sentiment140/README.html#data-configuration"
-  },"96": {
+  },"48": {
     "doc": "Sentiment Analysis",
     "title": "Prediction with Natural Language",
     "content": "Natural language data counts as temporal data as it has a sequential and ordered nature. Words can change their meaning based on surrounding words (e.g., adjectives) and it is important to use models that can capture this relationship between sequence and values. ",
     "url": "/zero2neuro/dev/examples/sentiment140/README.html#prediction-with-natural-language",
     
     "relUrl": "/examples/sentiment140/README.html#prediction-with-natural-language"
-  },"97": {
+  },"49": {
     "doc": "Sentiment Analysis",
     "title": "Networks",
     "content": "Provided are two different network architectures, Simple RNN and GRU. LSTM is left out but is a viable alternative. An example of an LSTM configuration can be found in the Amino Example. | Because our input is made of strings, the network architecture must include two stages of preprocessing: . | Tokenization: Translating from type string to a token integer (different words are encoding using unique integers) . | Since the dataset is sentences we split up by whitespace to tokenize each word. | We have to define a maximum number of unique tokens (words), since we are doing natural language processing this has to be pretty high. For this examples we have it set to 5,000 but feel free to experiment with different values. | This translation is performed prior to training | . | Embedding: Translate the integers into vectors that capture each tokens’ meaning. This translation is learned during the training process. | . | Simple Recurrent Neural Network | GRU Recurrent Neural Network | . ",
     "url": "/zero2neuro/dev/examples/sentiment140/README.html#networks",
     
     "relUrl": "/examples/sentiment140/README.html#networks"
-  },"98": {
+  },"50": {
     "doc": "Sentiment Analysis",
     "title": "Executing an Experiment",
     "content": "Basic invocation: . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt -vvv --force . where network.txt can be substituted for any of the above network configuration files. ",
     "url": "/zero2neuro/dev/examples/sentiment140/README.html#executing-an-experiment",
     
     "relUrl": "/examples/sentiment140/README.html#executing-an-experiment"
-  },"99": {
+  },"51": {
     "doc": "Sentiment Analysis",
     "title": "Sentiment Analysis",
     "content": " ",
     "url": "/zero2neuro/dev/examples/sentiment140/README.html",
     
     "relUrl": "/examples/sentiment140/README.html"
-  },"100": {
+  },"52": {
+    "doc": "Land Cover Pixel Classification",
+    "title": "Pixel Classification using Aerial Imagery Data",
+    "content": "The data used in this example comes from the Chesapeake Bay area and combines high-resolution aerial imagery from the USDA National Agriculture Imagery Program (NAIP) with high-resolution land cover labels created by the Chesapeake Conservancy. The land cover dataset contains six classes: . | Water | Tree Canopy/Forest | Low Vegetation/Field | Barren Land | Impervious (Other) | Impervious (Road) | . The goal of this example is to use the aerial imagery to predict the land cover class of each pixel in one of these images. We approach this problem as a semantic segmentation task. The model produces a classification for every pixel rather than assigning a single label to an entire image, which requires a new model architecture called a U-Net. Note: The configuration files given in this example were meant for supercomputer usage. You can download the dataset locally however you may need to change the configuration files given. ",
+    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html#pixel-classification-using-aerial-imagery-data",
+    
+    "relUrl": "/examples/chesapeake_bay/README.html#pixel-classification-using-aerial-imagery-data"
+  },"53": {
+    "doc": "Land Cover Pixel Classification",
+    "title": "Data",
+    "content": ". | Source | Online Dataset The dataset includes: | High-resolution aerial images with classes assigned to each pixel | . ",
+    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html#data",
+    
+    "relUrl": "/examples/chesapeake_bay/README.html#data"
+  },"54": {
+    "doc": "Land Cover Pixel Classification",
+    "title": "Pixel Classification",
+    "content": "Unlike more traditional image classification where one image gets one label, this problem requires each pixel inside the image to get a label. The model learns the spatial patterns in the imagery to determine which class each pixel belongs to. Because neighboring pixels are often related the model also needs to use spatial information from the surrounding pixels. This makes it a semantic segmentation problem. ",
+    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html#pixel-classification",
+    
+    "relUrl": "/examples/chesapeake_bay/README.html#pixel-classification"
+  },"55": {
+    "doc": "Land Cover Pixel Classification",
+    "title": "Networks",
+    "content": "We’ve provided a U-Net architecture for pixel level classification: . | U-Net . | A variant of a convolutional neural network designed for image segmentation | Uses an encoder to learn the spatial features from the image | Uses a decoder to predict at the original image resolution | Uses skip connections to preserve spatial information | Produces a classification prediction for each pixel in the image | . | . ",
+    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html#networks",
+    
+    "relUrl": "/examples/chesapeake_bay/README.html#networks"
+  },"56": {
+    "doc": "Land Cover Pixel Classification",
+    "title": "Notes",
+    "content": "This example showcases an image classification task where one image produces a large amount of predictions per image. ",
+    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html#notes",
+    
+    "relUrl": "/examples/chesapeake_bay/README.html#notes"
+  },"57": {
+    "doc": "Land Cover Pixel Classification",
+    "title": "Land Cover Pixel Classification",
+    "content": " ",
+    "url": "/zero2neuro/dev/examples/chesapeake_bay/README.html",
+    
+    "relUrl": "/examples/chesapeake_bay/README.html"
+  },"58": {
+    "doc": "Exclusive-Or",
+    "title": "Example: Implementing the Exclusive OR (XOR) Function",
+    "content": " ",
+    "url": "/zero2neuro/dev/examples/xor/README.html#example-implementing-the-exclusive-or-xor-function",
+    
+    "relUrl": "/examples/xor/README.html#example-implementing-the-exclusive-or-xor-function"
+  },"59": {
+    "doc": "Exclusive-Or",
+    "title": "Data",
+    "content": ". | XOR Data: xor_data.csv | Data configuration: data.txt | . ",
+    "url": "/zero2neuro/dev/examples/xor/README.html#data",
+    
+    "relUrl": "/examples/xor/README.html#data"
+  },"60": {
+    "doc": "Exclusive-Or",
+    "title": "Network Details",
+    "content": ". | Two binary inputs | Two hidden layers: 20 and 10 hidden units | One binary output | Network configuration: network.txt | . ",
+    "url": "/zero2neuro/dev/examples/xor/README.html#network-details",
+    
+    "relUrl": "/examples/xor/README.html#network-details"
+  },"61": {
+    "doc": "Exclusive-Or",
+    "title": "Training Details",
+    "content": ". | experiment.txt | . ",
+    "url": "/zero2neuro/dev/examples/xor/README.html#training-details",
+    
+    "relUrl": "/examples/xor/README.html#training-details"
+  },"62": {
+    "doc": "Exclusive-Or",
+    "title": "Training Process: Command Line",
+    "content": "Execute from the examples/xor/ directory: . python $NEURO_REPOSITORY_PATH/zero2neuro/src/zero2neuro.py @network.txt @data.txt @experiment.txt -vvv . ",
+    "url": "/zero2neuro/dev/examples/xor/README.html#training-process-command-line",
+    
+    "relUrl": "/examples/xor/README.html#training-process-command-line"
+  },"63": {
+    "doc": "Exclusive-Or",
+    "title": "Training Process: SLURM Batch File",
+    "content": ". | File: batch.sh | . ",
+    "url": "/zero2neuro/dev/examples/xor/README.html#training-process-slurm-batch-file",
+    
+    "relUrl": "/examples/xor/README.html#training-process-slurm-batch-file"
+  },"64": {
+    "doc": "Exclusive-Or",
+    "title": "Scikit-Learn Models",
+    "content": ". | network_skl1.txt: Linear model (cannot solve this problem) | network_skl2.txt: Polynomial features + linear model using Linear Regression | network_skl3.txt: Polynomial features + linear model using Ridge Regression | . ",
+    "url": "/zero2neuro/dev/examples/xor/README.html#scikit-learn-models",
+    
+    "relUrl": "/examples/xor/README.html#scikit-learn-models"
+  },"65": {
+    "doc": "Exclusive-Or",
+    "title": "Interactive Notebook Tutorial",
+    "content": "Tutorial Notebook . ",
+    "url": "/zero2neuro/dev/examples/xor/README.html#interactive-notebook-tutorial",
+    
+    "relUrl": "/examples/xor/README.html#interactive-notebook-tutorial"
+  },"66": {
+    "doc": "Exclusive-Or",
+    "title": "Exclusive-Or",
+    "content": " ",
+    "url": "/zero2neuro/dev/examples/xor/README.html",
+    
+    "relUrl": "/examples/xor/README.html"
+  },"67": {
+    "doc": "Image Classification",
+    "title": "Example: Detecting Objects in Images",
+    "content": " ",
+    "url": "/zero2neuro/dev/examples/core50/README.html#example-detecting-objects-in-images",
+    
+    "relUrl": "/examples/core50/README.html#example-detecting-objects-in-images"
+  },"68": {
+    "doc": "Image Classification",
+    "title": "Overview",
+    "content": "This is a convolutional neural network image classification example. Here, we are using a small subset of the Core 50 image dataset. The data configuration file describes the full list of images to be loaded and their class labels. The images are not included as a part of this repository; there are two options: . | Download the 128x128 dataset from Core 50 | If you are on the OU Supercomputer, then the images can be accessed from: ~fagg/datasets/core50 | . ",
+    "url": "/zero2neuro/dev/examples/core50/README.html#overview",
+    
+    "relUrl": "/examples/core50/README.html#overview"
+  },"69": {
+    "doc": "Image Classification",
+    "title": "Data",
+    "content": ". | This example contains only a single data set that is used for training (i.e., no validation or testing data sets) | Configuration: images.csv | . ",
+    "url": "/zero2neuro/dev/examples/core50/README.html#data",
+    
+    "relUrl": "/examples/core50/README.html#data"
+  },"70": {
+    "doc": "Image Classification",
+    "title": "Network",
+    "content": ". | Takes in a 128x128 image with RGB color channels and classifies the image as being in one of two classes | The network architecture is a simple illustration of what can be implemented: . | 4 convolutional layers, with every other one followed with a max pooling step | A Global Max Pool step (implicit) reduces the feature arrays down to indivdual scalars | 2 hidden layers combine the features together in arbitrary ways | THe output is 2 units (one for each class) | Network description: network.txt | . | . ",
+    "url": "/zero2neuro/dev/examples/core50/README.html#network",
+    
+    "relUrl": "/examples/core50/README.html#network"
+  },"71": {
+    "doc": "Image Classification",
+    "title": "Experiment",
+    "content": ". | Loss: sparse categorical cross-entropy. This matches the fact that Class in the data file is an integer representation of the true class label. | Merics: sparse categorical accuracy | Configuration: experiment.txt | . ",
+    "url": "/zero2neuro/dev/examples/core50/README.html#experiment",
+    
+    "relUrl": "/examples/core50/README.html#experiment"
+  },"72": {
+    "doc": "Image Classification",
+    "title": "Experiment Suggestion",
+    "content": "Try training with multiple objects and see if the model stays accurate or starts confusing the objects with one another. ",
+    "url": "/zero2neuro/dev/examples/core50/README.html#experiment-suggestion",
+    
+    "relUrl": "/examples/core50/README.html#experiment-suggestion"
+  },"73": {
+    "doc": "Image Classification",
+    "title": "Image Classification",
+    "content": " ",
+    "url": "/zero2neuro/dev/examples/core50/README.html",
+    
+    "relUrl": "/examples/core50/README.html"
+  },"74": {
+    "doc": "Multi-File NetCDF Plugin Loader",
+    "title": "Example: Multi-File NetCDF Loading with the netcdf_loader Plugin",
+    "content": "This example shows how to load a dataset split across multiple NetCDF (.nc) files using the netcdf_loader plugin (--data_format=plugin) and assign each file to a cross-validation fold (group-by-file). | Loader used: Plugin (src/plugins/netcdf_loader.py, role dataloader). | Problem type: Regression (predict daily mosquito_count from 3 weather variables). | Model type: Fully connected neural network (3 -&gt; 16 -&gt; 8 -&gt; 1). | . Core vs. Plugin: If you do not need plugin-only features like group_by=time.year, HDF5 subgroups (group=), or automatic variable flattening, you can load multi-file NetCDF datasets without any plugin using core --data_format=xarray. ",
+    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#example-multi-file-netcdf-loading-with-the-netcdf_loader-plugin",
+    
+    "relUrl": "/examples/netcdf_multifile/README.html#example-multi-file-netcdf-loading-with-the-netcdf_loader-plugin"
+  },"75": {
+    "doc": "Multi-File NetCDF Plugin Loader",
+    "title": "How the Data Is Organized",
+    "content": "The dataset is stored as four yearly NetCDF files under data/: . | File | Samples (time) | Fold group | Variables inside | . | data/weather_2020.nc | 60 days (2020-05-01 …) | 0 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2021.nc | 60 days (2021-05-01 …) | 1 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2022.nc | 60 days (2022-05-01 …) | 2 | temperature, humidity, wind_speed, mosquito_count | . | data/weather_2023.nc | 60 days (2023-05-01 …) | 3 | temperature, humidity, wind_speed, mosquito_count | . All 240 samples are loaded and rotated across 4 folds (2 training, 1 validation, 1 testing) for holistic cross-validation. ",
+    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#how-the-data-is-organized",
+    
+    "relUrl": "/examples/netcdf_multifile/README.html#how-the-data-is-organized"
+  },"76": {
+    "doc": "Multi-File NetCDF Plugin Loader",
+    "title": "Configuration Files",
+    "content": ". | Data (data_explicit.txt): . | Sets --data_format=plugin and --data_representation=numpy. | Lists each file with its fold number (data/weather_2020.nc 0 … 2023.nc 3) and sets --data_fold_split=group-by-file, --data_set_type=holistic-cross-validation, --data_n_folds=4. | Loads netcdf_loader-dataloader, engine=netcdf4,sample_dim=time. | Extracts --data_inputs temperature humidity wind_speed and --data_outputs mosquito_count. | . | Network (network.txt): Fully connected network (3 -&gt; 16 -&gt; 8 -&gt; 1, ELU hidden activation, linear output). | Experiment (experiment.txt): MSE loss, MAE metric, learning rate 0.005, 10 epochs, --force, saving results to ./results/. | . ",
+    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#configuration-files",
+    
+    "relUrl": "/examples/netcdf_multifile/README.html#configuration-files"
+  },"77": {
+    "doc": "Multi-File NetCDF Plugin Loader",
+    "title": "How to Run",
+    "content": "From zero2neuro/examples/netcdf_multifile/: . python $ZERO2NEURO_PATH/zero2neuro.py @data_explicit.txt @experiment.txt @network.txt -vvv --force . ",
+    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#how-to-run",
+    
+    "relUrl": "/examples/netcdf_multifile/README.html#how-to-run"
+  },"78": {
+    "doc": "Multi-File NetCDF Plugin Loader",
+    "title": "netcdf_loader Plugin Options (--plugin_list)",
+    "content": ". | engine=netcdf4 — xarray backend (netcdf4, h5netcdf, scipy, store, or auto). | sample_dim=time — dimension representing individual examples; remaining dimensions are flattened unless preserve_dims is set. | Other optional plugin flags: . | combine=by_coords (or concat) — merge multiple files matched by a wildcard pattern (e.g. data/weather_*.nc) in --data_files. | group_by=time.year — derive per-example fold IDs 0..K-1 from a coordinate/variable for --data_fold_split=group-by-example. | group=&lt;hdf5_group&gt;, decode_times, preserve_dims (keep spatial grids intact for CNN/Conv3D models; see examples/climate/). | . | . ",
+    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#netcdf_loader-plugin-options---plugin_list",
+    
+    "relUrl": "/examples/netcdf_multifile/README.html#netcdf_loader-plugin-options---plugin_list"
+  },"79": {
+    "doc": "Multi-File NetCDF Plugin Loader",
+    "title": "Related Examples",
+    "content": ". | Core multi-file / range loading (no plugin): examples/xarray_format/. | Core CSV table of 1-sample NetCDF files (core50 style): examples/netcdf_sample_table/. | 4D spatial NetCDF + custom network plugin: examples/climate/. | . ",
+    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html#related-examples",
+    
+    "relUrl": "/examples/netcdf_multifile/README.html#related-examples"
+  },"80": {
+    "doc": "Multi-File NetCDF Plugin Loader",
+    "title": "Multi-File NetCDF Plugin Loader",
+    "content": " ",
+    "url": "/zero2neuro/dev/examples/netcdf_multifile/README.html",
+    
+    "relUrl": "/examples/netcdf_multifile/README.html"
+  },"81": {
     "doc": "4-Bit Parity (NetCDF Plugin)",
     "title": "Example: 4-Bit Parity Classification on NetCDF Data",
     "content": "This example learns the classic 4-bit parity function—outputting 1 when an odd number of the 4 input bits are 1, and 0 when an even number are 1—from a tiny NetCDF dataset loaded via netcdf_loader. | Loader used: Plugin (src/plugins/netcdf_loader.py, role dataloader). | Network used: Core --network_type=fully_connected (4 -&gt; 16 -&gt; 8 -&gt; 1, no network plugin). | Problem type: Binary / non-linear logic function (16 examples total). | . ",
     "url": "/zero2neuro/dev/examples/parity/README.html#example-4-bit-parity-classification-on-netcdf-data",
     
     "relUrl": "/examples/parity/README.html#example-4-bit-parity-classification-on-netcdf-data"
-  },"101": {
+  },"82": {
     "doc": "4-Bit Parity (NetCDF Plugin)",
     "title": "How the Data Is Organized",
     "content": "generate_data.py creates parity.nc containing all $2^4 = 16$ 4-bit binary combinations along a sample dimension: . | Variable | Role | Shape | Description | . | b0, b1, b2, b3 | Input features | (16,) each | The four input bits (0 or 1) | . | parity | Target output | (16,) | (b0 + b1 + b2 + b3) % 2 (0 or 1) | . Because there are only 16 total combinations in the truth table, all 16 rows are used as a fixed training set (--data_fold_split=identity, --data_set_type=fixed). ",
     "url": "/zero2neuro/dev/examples/parity/README.html#how-the-data-is-organized",
     
     "relUrl": "/examples/parity/README.html#how-the-data-is-organized"
-  },"102": {
+  },"83": {
     "doc": "4-Bit Parity (NetCDF Plugin)",
     "title": "Configuration Files",
     "content": ". | Data (data_config.txt): . | Sets --data_format=plugin and --data_representation=numpy. | Loads netcdf_loader-dataloader, engine=netcdf4 to read parity.nc. | Extracts --data_inputs b0 b1 b2 b3 (stacked to shape (16, 4)) and --data_outputs parity (shape (16, 1)). | . | Network (network_config.txt): Fully connected network with --input_shape 4, hidden ELU layers 16 and 8, and 1 sigmoid output unit. | Experiment (experiment_config.txt): MSE loss, MAE metric, learning rate 0.001, up to 200 epochs with early stopping (patience=50), saving results to ./results/parity_netcdf_results.pkl. | . ",
     "url": "/zero2neuro/dev/examples/parity/README.html#configuration-files",
     
     "relUrl": "/examples/parity/README.html#configuration-files"
-  },"103": {
+  },"84": {
     "doc": "4-Bit Parity (NetCDF Plugin)",
     "title": "How to Run",
     "content": "From zero2neuro/examples/parity/: . | (Optional) Regenerate parity.nc: python generate_data.py . | Run training: python $ZERO2NEURO_PATH/zero2neuro.py @data_config.txt @experiment_config.txt @network_config.txt -vvv --force . | . ",
     "url": "/zero2neuro/dev/examples/parity/README.html#how-to-run",
     
     "relUrl": "/examples/parity/README.html#how-to-run"
-  },"104": {
+  },"85": {
     "doc": "4-Bit Parity (NetCDF Plugin)",
     "title": "Note on Core vs. Plugin",
     "content": "This example uses --data_format=plugin (netcdf_loader) as a test of the plugin data loader. You can also load the same parity.nc file with Zero2Neuro’s built-in reader by switching to --data_format=xarray and --xarray_sample_dim=sample (see examples/xarray_format/). ",
     "url": "/zero2neuro/dev/examples/parity/README.html#note-on-core-vs-plugin",
     
     "relUrl": "/examples/parity/README.html#note-on-core-vs-plugin"
-  },"105": {
+  },"86": {
     "doc": "4-Bit Parity (NetCDF Plugin)",
     "title": "4-Bit Parity (NetCDF Plugin)",
     "content": " ",
     "url": "/zero2neuro/dev/examples/parity/README.html",
     
     "relUrl": "/examples/parity/README.html"
-  },"106": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Example: Estimating Peptide Binding Affinity from Amino Acid Sequences",
-    "content": "Peptides are short chains of amino acids that perform a wide range of biological functions, depending on the specific sequence of amino acids. Understanding how amino acids interact with other molecules is key to understanding the mechanisms of genetic diseases and to constructing therapies to address these diseases. One form of interaction is the question of how well a peptide binds to a specific molecule (this is known as binding affinity). For this assignment, we will use a data set that includes a measure of binding affinity for a large number of peptides toward the molecule HLA-DRB1*15:01. Our goal is to predict the binding affinity for novel peptides. ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#example-estimating-peptide-binding-affinity-from-amino-acid-sequences",
-    
-    "relUrl": "/examples/amino/README.html#example-estimating-peptide-binding-affinity-from-amino-acid-sequences"
-  },"107": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Amino Acids",
-    "content": "A total of 22 amino acids make up the building blocks for all peptides and proteins. The following table gives the names and one-letter codes used to represent these amino acids: . ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#amino-acids",
-    
-    "relUrl": "/examples/amino/README.html#amino-acids"
-  },"108": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Data",
-    "content": "We include one example dataset file: 1501_fold1 This CSV file includes three columns: . | String of amino acids. String lengths can vary by example | Scaled binding strength (0 … 1) | (added) Binary class: binds well (1) or not (0) | . ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#data",
-    
-    "relUrl": "/examples/amino/README.html#data"
-  },"109": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Data Configuration",
-    "content": "Data Configuration File . Notes . | The CSV file does not include header names, so these are supplied in the configuration | Because the example inputs are strings, we must take two preprocessing steps (could be defined here or in the network configuration): . | Tokenization: translate a string into a sequence of integers . | Split by individual characters since they map to individual amino acids | We define the maximum number of unique tokens (we happen to know that this is 24). Each unique token is assigned a unique integer prior to the learning process (based on the training data set); tokens are include a “no value” and an “unknown value” token.q | We declare the maximum number of tokens in the sequence (30) | . | Embedding: translate token integer into a vector . | Embedding dimensions is the size of the vector | This mapping is learned during model training | . | . | . ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#data-configuration",
-    
-    "relUrl": "/examples/amino/README.html#data-configuration"
-  },"110": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Prediction with Temporal or Spatial Data",
-    "content": "For data that are gridded in time or space, the relative positions of the tokens can be important for predicting some value. For this Amino Acid example, a specific subsequence of amino acids can result in a necessary functional component of the peptide in terms of its ability to bind to the HLA-DRB1*15:01 molecule. And, where in the peptide this subsequence occurs may or may not affect the binding affinity. It is therefore often important to choose models that explicitly model the spatial/temporal nature of the data. ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#prediction-with-temporal-or-spatial-data",
-    
-    "relUrl": "/examples/amino/README.html#prediction-with-temporal-or-spatial-data"
-  },"111": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Networks",
-    "content": "We provide several different network architectures to demonstrate the range of models that are possible: . | Fully connected network: this architecture throws out all of the spatial information contained within the string. As a result, the model must learn all possible locations for important subsequences. | Convolutional Neural Network: this implementation is composed of four convolution modules, followed by three fully-connected hidden layers. | Simple Recurrent Neural Network: includes a single RNN layer of 60 recurrent neurons. This is followed by three fully-connected hidden layers. | Deep Simple Recurrent Neural Network: two RNN layers (60 and 40 units, respectively). The first layer produces an output vector for every token; the last layer produces only an output vector at the end of the tokens. This model also includes | GRU Recurrent Neural Network: GRU RNNs tend to train faster than Simple RNNs. This network has three RNN layers (60, 50, 40 neurons). | LSTM Recurrent Neural Network: Like GRU RNNs, LSTMs tend to train faster than Simple RNNs. | . ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#networks",
-    
-    "relUrl": "/examples/amino/README.html#networks"
-  },"112": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Experiment Configuration",
-    "content": "The experiment configuration file provides default experiment control parameters. Note that some of these are overridden by other configuration files (e.g., some networks require different configuration choices). ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#experiment-configuration",
-    
-    "relUrl": "/examples/amino/README.html#experiment-configuration"
-  },"113": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Executing an Experiment",
-    "content": "Basic invocation: . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt -vvv --force . where network.txt can be substituted for any of the above network configuration files. ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#executing-an-experiment",
-    
-    "relUrl": "/examples/amino/README.html#executing-an-experiment"
-  },"114": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Switching to a Classification Problem",
-    "content": "By default, the above data and network configuration files set up a problem of regression, where the model is to predict the non-negative scaled binding affinity value. We can change the problem into one of classification using the classification_override.txt as follows: . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt @classification_override.txt -vvv --force . ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#switching-to-a-classification-problem",
-    
-    "relUrl": "/examples/amino/README.html#switching-to-a-classification-problem"
-  },"115": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Classification Problem with Stratification",
-    "content": "We can change the classification problem into one that randomly assigns samples to folds using stratification using classification_override2.txt as follows: . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt @classification_override2.txt -vvv --force . ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#classification-problem-with-stratification",
-    
-    "relUrl": "/examples/amino/README.html#classification-problem-with-stratification"
-  },"116": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "References",
-    "content": ". | Paper: Improved methods for predicting peptide binding affinity to MHC class II molecules | Original Data Set | . ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#references",
-    
-    "relUrl": "/examples/amino/README.html#references"
-  },"117": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Bonus Example: TF-Datasets",
-    "content": "The data set described above is represented in Zero2Neuro as a numpy array. The alternative to this representation is a TF-Dataset, which is more structured, but can be much more efficient when loading the data from disk and managing it in RAM. These efficiencies are particularly visible when the data set is very large (even large enough to not fit entirely in the available RAM). In the following example, we translate the Amino Acid dataset from CSV format to TF-Dataset format. As part of this process, we first split the CSV dataset into 10 folds before saving each fold separately in a TF Dataset file format. These folds can then be reassembled later to form the training, validation, and testing data sets on the fly. Translate the input amino acid tabular data into a set of TF Dataset folds. | Create the local ‘ds’ directory: mkdir ds . | Generate the folded data without performing an experiment | . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt -vvv --data_save_folds ds/amino --data_representation tf-dataset --nogo . Notes: . | --data_save_folds indicates where the TF_dataset directories should be placed. These are placed in ds/amino_fold_00.ds, ds/amino_fold_01.ds, … Each is a directory with a small number of files | --nogo means that only the data are saved and no training is performed during this extraction | . Use the TF-Dataset files instead of the raw amino acid file . The key difference is that we now use an alternative data configuration file: . | data_tf.txt: 10 files, 10 folds, n-fold-cross-validation | data_tf2.txt: 3 files, 3 folds, fixed assignment | data_tf3.txt: 10 files, 5 folds, n-fold-cross-validation; each pair of files is combined to create a single fold | . Example: . python $ZERO2NEURO_PATH/zero2neuro.py @data_tf.txt @experiment.txt @network.txt -vvv . ",
-    "url": "/zero2neuro/dev/examples/amino/README.html#bonus-example-tf-datasets",
-    
-    "relUrl": "/examples/amino/README.html#bonus-example-tf-datasets"
-  },"118": {
-    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
-    "title": "Predicting Peptide Binding from Amino Acid Sequences",
-    "content": " ",
-    "url": "/zero2neuro/dev/examples/amino/README.html",
-    
-    "relUrl": "/examples/amino/README.html"
-  },"119": {
+  },"87": {
     "doc": "Wisconsin Diagnostic Breast Cancer (WDBC)",
     "title": "Example: Detecting Malignant or Benign Breast Tumors",
     "content": " ",
     "url": "/zero2neuro/dev/examples/breast_cancer/README.html#example-detecting-malignant-or-benign-breast-tumors",
     
     "relUrl": "/examples/breast_cancer/README.html#example-detecting-malignant-or-benign-breast-tumors"
-  },"120": {
+  },"88": {
     "doc": "Wisconsin Diagnostic Breast Cancer (WDBC)",
     "title": "Data: Wisconsin Diagnostic Breast Cancer (WDBC)",
     "content": ". | Data file: wdbc.csv | Source information: wdbc.txt | data_config.txt | . ",
     "url": "/zero2neuro/dev/examples/breast_cancer/README.html#data-wisconsin-diagnostic-breast-cancer-wdbc",
     
     "relUrl": "/examples/breast_cancer/README.html#data-wisconsin-diagnostic-breast-cancer-wdbc"
-  },"121": {
+  },"89": {
     "doc": "Wisconsin Diagnostic Breast Cancer (WDBC)",
     "title": "Network",
     "content": ". | Binary Classification | Twenty-nine inputs (Details on tumor) | Two Hidden Layers | One output (M or B, Binary) | network_config.txt | . ",
     "url": "/zero2neuro/dev/examples/breast_cancer/README.html#network",
     
     "relUrl": "/examples/breast_cancer/README.html#network"
-  },"122": {
+  },"90": {
     "doc": "Wisconsin Diagnostic Breast Cancer (WDBC)",
     "title": "Training Details",
     "content": ". | experiment_config.txt | . ",
     "url": "/zero2neuro/dev/examples/breast_cancer/README.html#training-details",
     
     "relUrl": "/examples/breast_cancer/README.html#training-details"
-  },"123": {
+  },"91": {
     "doc": "Wisconsin Diagnostic Breast Cancer (WDBC)",
     "title": "Details",
     "content": "This model takes in the descriptive details of a tumor and predicts if it is benign or malignant. It uses binary classification to give a prediction of confidence between the tumor being malignant or benign. The output function is a sigmoid function which is contained within the 0-1 range, which can be interpretted as a probability. ",
     "url": "/zero2neuro/dev/examples/breast_cancer/README.html#details",
     
     "relUrl": "/examples/breast_cancer/README.html#details"
-  },"124": {
+  },"92": {
     "doc": "Wisconsin Diagnostic Breast Cancer (WDBC)",
     "title": "Experiment Suggestion",
     "content": "Try to limit the set of input features to identify if some are more more important to the prediction process than others. ",
     "url": "/zero2neuro/dev/examples/breast_cancer/README.html#experiment-suggestion",
     
     "relUrl": "/examples/breast_cancer/README.html#experiment-suggestion"
-  },"125": {
+  },"93": {
     "doc": "Wisconsin Diagnostic Breast Cancer (WDBC)",
     "title": "Interactive Notebook Tutorial",
     "content": "Tutorial Notebook . ",
     "url": "/zero2neuro/dev/examples/breast_cancer/README.html#interactive-notebook-tutorial",
     
     "relUrl": "/examples/breast_cancer/README.html#interactive-notebook-tutorial"
-  },"126": {
+  },"94": {
     "doc": "Wisconsin Diagnostic Breast Cancer (WDBC)",
     "title": "Wisconsin Diagnostic Breast Cancer (WDBC)",
     "content": " ",
     "url": "/zero2neuro/dev/examples/breast_cancer/README.html",
     
     "relUrl": "/examples/breast_cancer/README.html"
-  },"127": {
+  },"95": {
+    "doc": "4D Climate Spatiotemporal NetCDF",
+    "title": "Example: Spatiotemporal Regression on 4D Climate NetCDF Data",
+    "content": "This example shows how to train models on multi-dimensional NetCDF grids ((samples, time, lat, lon)) using Zero2Neuro plugins—comparing a flattened fully connected baseline against a custom 3D convolutional network that preserves time and space. | Loader used: Plugin (src/plugins/netcdf_loader.py, role dataloader). | Network used: . | Standard mode: Core --network_type=fully_connected (flattened vectors). | 4D plugin mode: Plugin (src/plugins/custom_network_builder.py) loading my_network.py (Conv3D). | . | Problem type: Regression (predict mosquito_count across every (time, lat, lon) grid cell from temperature and humidity). | . ",
+    "url": "/zero2neuro/dev/examples/climate/README.html#example-spatiotemporal-regression-on-4d-climate-netcdf-data",
+    
+    "relUrl": "/examples/climate/README.html#example-spatiotemporal-regression-on-4d-climate-netcdf-data"
+  },"96": {
+    "doc": "4D Climate Spatiotemporal NetCDF",
+    "title": "How the Data Is Organized",
+    "content": "| Variable | Role | Raw NetCDF shape | . | temperature | Input feature | (10, 24, 5, 5) | . | humidity | Input feature | (10, 24, 5, 5) | . | mosquito_count | Target output | (10, 24, 5, 5) | . All 10 samples live in one file and are used as a fixed training set (--data_fold_split=identity, --data_set_type=fixed). ",
+    "url": "/zero2neuro/dev/examples/climate/README.html#how-the-data-is-organized",
+    
+    "relUrl": "/examples/climate/README.html#how-the-data-is-organized"
+  },"97": {
+    "doc": "4D Climate Spatiotemporal NetCDF",
+    "title": "Two Ways to Run This Example",
+    "content": "1. Flattened Fully Connected Network . | Data (data_config.txt): uses netcdf_loader-dataloader, engine=netcdf4,sample_dim=sample. Without preserve_dims, netcdf_loader flattens (24, 5, 5) × 2 inputs into 1200 features and (24, 5, 5) × 1 target into 600 outputs. | Network (network_config.txt): --network_type=fully_connected with --input_shape 1200, hidden layers 256 128 64 32, and --output_shape 600. | . python $ZERO2NEURO_PATH/zero2neuro.py @data_config.txt @experiment_config.txt @network_config.txt -vvv --force . 2. 4D Spatial-Temporal Conv3D (Custom Network Plugin) . | Data (data_config_4d_plugin.txt): adds preserve_dims to netcdf_loader, keeping the full shape (10, 24, 5, 5, 2) for inputs and (10, 24, 5, 5, 1) for outputs. | Network (network_config_plugin.txt): sets --network_type plugin and points custom_network_builder to my_network.py, which builds a 4-layer Conv3D model for --input_shape 24 5 5 2 → --output_shape 24 5 5 1. | . python $ZERO2NEURO_PATH/zero2neuro.py @data_config_4d_plugin.txt @experiment_config.txt @network_config_plugin.txt -vvv --force . (Run from zero2neuro/examples/climate/.) . ",
+    "url": "/zero2neuro/dev/examples/climate/README.html#two-ways-to-run-this-example",
+    
+    "relUrl": "/examples/climate/README.html#two-ways-to-run-this-example"
+  },"98": {
+    "doc": "4D Climate Spatiotemporal NetCDF",
+    "title": "Supporting Files",
+    "content": ". | experiment_config.txt — MSE loss, MAE metric, learning rate 0.001, 100 epochs, saving results to ./results/climate_4d_results.pkl. | preserve_dims_explanation.md — step-by-step math behind 1200 / 600 (flattened) vs. (24, 5, 5, 2) (preserve_dims). | . ",
+    "url": "/zero2neuro/dev/examples/climate/README.html#supporting-files",
+    
+    "relUrl": "/examples/climate/README.html#supporting-files"
+  },"99": {
+    "doc": "4D Climate Spatiotemporal NetCDF",
+    "title": "4D Climate Spatiotemporal NetCDF",
+    "content": " ",
+    "url": "/zero2neuro/dev/examples/climate/README.html",
+    
+    "relUrl": "/examples/climate/README.html"
+  },"100": {
     "doc": "Iris Classification",
     "title": "Example: Predicting Iris Flower Class",
     "content": " ",
     "url": "/zero2neuro/dev/examples/iris/README.html#example-predicting-iris-flower-class",
     
     "relUrl": "/examples/iris/README.html#example-predicting-iris-flower-class"
-  },"128": {
+  },"101": {
     "doc": "Iris Classification",
     "title": "Data",
     "content": ". | File: iris_data.csv | Citation: UCI Iris | data.txt | . ",
     "url": "/zero2neuro/dev/examples/iris/README.html#data",
     
     "relUrl": "/examples/iris/README.html#data"
-  },"129": {
+  },"102": {
     "doc": "Iris Classification",
     "title": "Network",
     "content": ". | Four input features | Two hidden layers | Three output units: one for each class, encoding the probability for each class | network.txt | . ",
     "url": "/zero2neuro/dev/examples/iris/README.html#network",
     
     "relUrl": "/examples/iris/README.html#network"
-  },"130": {
+  },"103": {
     "doc": "Iris Classification",
     "title": "Training Details",
     "content": ". | experiment.txt | . ",
     "url": "/zero2neuro/dev/examples/iris/README.html#training-details",
     
     "relUrl": "/examples/iris/README.html#training-details"
-  },"131": {
+  },"104": {
     "doc": "Iris Classification",
     "title": "Details",
     "content": "This model predicts the type of iris based on four observed features. The desired output is a single sparse categorical value (translated from a string to a natural number) . ",
     "url": "/zero2neuro/dev/examples/iris/README.html#details",
     
     "relUrl": "/examples/iris/README.html#details"
-  },"132": {
+  },"105": {
     "doc": "Iris Classification",
     "title": "Experiment Suggestion",
     "content": "Try changing the hidden layers and numbers of units to see if the accuracy changes . ",
     "url": "/zero2neuro/dev/examples/iris/README.html#experiment-suggestion",
     
     "relUrl": "/examples/iris/README.html#experiment-suggestion"
-  },"133": {
+  },"106": {
     "doc": "Iris Classification",
     "title": "Scikit-Learn Models",
     "content": ". | For these models, use experiment_skl.txt | network_skl1.txt: SGDClassifier with Polynomial Feature preprocessing | network_skl2.txt: Decision tree classifier | network_skl3.txt: Random forest classifier | . ",
     "url": "/zero2neuro/dev/examples/iris/README.html#scikit-learn-models",
     
     "relUrl": "/examples/iris/README.html#scikit-learn-models"
-  },"134": {
+  },"107": {
     "doc": "Iris Classification",
     "title": "Interactive Notebook Tutorial",
     "content": "Tutorial Notebook . ",
     "url": "/zero2neuro/dev/examples/iris/README.html#interactive-notebook-tutorial",
     
     "relUrl": "/examples/iris/README.html#interactive-notebook-tutorial"
-  },"135": {
+  },"108": {
     "doc": "Iris Classification",
     "title": "Iris Classification",
     "content": " ",
     "url": "/zero2neuro/dev/examples/iris/README.html",
     
     "relUrl": "/examples/iris/README.html"
+  },"109": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Example: Estimating Peptide Binding Affinity from Amino Acid Sequences",
+    "content": "Peptides are short chains of amino acids that perform a wide range of biological functions, depending on the specific sequence of amino acids. Understanding how amino acids interact with other molecules is key to understanding the mechanisms of genetic diseases and to constructing therapies to address these diseases. One form of interaction is the question of how well a peptide binds to a specific molecule (this is known as binding affinity). For this assignment, we will use a data set that includes a measure of binding affinity for a large number of peptides toward the molecule HLA-DRB1*15:01. Our goal is to predict the binding affinity for novel peptides. ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#example-estimating-peptide-binding-affinity-from-amino-acid-sequences",
+    
+    "relUrl": "/examples/amino/README.html#example-estimating-peptide-binding-affinity-from-amino-acid-sequences"
+  },"110": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Amino Acids",
+    "content": "A total of 22 amino acids make up the building blocks for all peptides and proteins. The following table gives the names and one-letter codes used to represent these amino acids: . ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#amino-acids",
+    
+    "relUrl": "/examples/amino/README.html#amino-acids"
+  },"111": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Data",
+    "content": "We include one example dataset file: 1501_fold1 This CSV file includes three columns: . | String of amino acids. String lengths can vary by example | Scaled binding strength (0 … 1) | (added) Binary class: binds well (1) or not (0) | . ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#data",
+    
+    "relUrl": "/examples/amino/README.html#data"
+  },"112": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Data Configuration",
+    "content": "Data Configuration File . Notes . | The CSV file does not include header names, so these are supplied in the configuration | Because the example inputs are strings, we must take two preprocessing steps (could be defined here or in the network configuration): . | Tokenization: translate a string into a sequence of integers . | Split by individual characters since they map to individual amino acids | We define the maximum number of unique tokens (we happen to know that this is 24). Each unique token is assigned a unique integer prior to the learning process (based on the training data set); tokens are include a “no value” and an “unknown value” token.q | We declare the maximum number of tokens in the sequence (30) | . | Embedding: translate token integer into a vector . | Embedding dimensions is the size of the vector | This mapping is learned during model training | . | . | . ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#data-configuration",
+    
+    "relUrl": "/examples/amino/README.html#data-configuration"
+  },"113": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Prediction with Temporal or Spatial Data",
+    "content": "For data that are gridded in time or space, the relative positions of the tokens can be important for predicting some value. For this Amino Acid example, a specific subsequence of amino acids can result in a necessary functional component of the peptide in terms of its ability to bind to the HLA-DRB1*15:01 molecule. And, where in the peptide this subsequence occurs may or may not affect the binding affinity. It is therefore often important to choose models that explicitly model the spatial/temporal nature of the data. ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#prediction-with-temporal-or-spatial-data",
+    
+    "relUrl": "/examples/amino/README.html#prediction-with-temporal-or-spatial-data"
+  },"114": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Networks",
+    "content": "We provide several different network architectures to demonstrate the range of models that are possible: . | Fully connected network: this architecture throws out all of the spatial information contained within the string. As a result, the model must learn all possible locations for important subsequences. | Convolutional Neural Network: this implementation is composed of four convolution modules, followed by three fully-connected hidden layers. | Simple Recurrent Neural Network: includes a single RNN layer of 60 recurrent neurons. This is followed by three fully-connected hidden layers. | Deep Simple Recurrent Neural Network: two RNN layers (60 and 40 units, respectively). The first layer produces an output vector for every token; the last layer produces only an output vector at the end of the tokens. This model also includes | GRU Recurrent Neural Network: GRU RNNs tend to train faster than Simple RNNs. This network has three RNN layers (60, 50, 40 neurons). | LSTM Recurrent Neural Network: Like GRU RNNs, LSTMs tend to train faster than Simple RNNs. | . ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#networks",
+    
+    "relUrl": "/examples/amino/README.html#networks"
+  },"115": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Experiment Configuration",
+    "content": "The experiment configuration file provides default experiment control parameters. Note that some of these are overridden by other configuration files (e.g., some networks require different configuration choices). ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#experiment-configuration",
+    
+    "relUrl": "/examples/amino/README.html#experiment-configuration"
+  },"116": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Executing an Experiment",
+    "content": "Basic invocation: . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt -vvv --force . where network.txt can be substituted for any of the above network configuration files. ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#executing-an-experiment",
+    
+    "relUrl": "/examples/amino/README.html#executing-an-experiment"
+  },"117": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Switching to a Classification Problem",
+    "content": "By default, the above data and network configuration files set up a problem of regression, where the model is to predict the non-negative scaled binding affinity value. We can change the problem into one of classification using the classification_override.txt as follows: . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt @classification_override.txt -vvv --force . ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#switching-to-a-classification-problem",
+    
+    "relUrl": "/examples/amino/README.html#switching-to-a-classification-problem"
+  },"118": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Classification Problem with Stratification",
+    "content": "We can change the classification problem into one that randomly assigns samples to folds using stratification using classification_override2.txt as follows: . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt @classification_override2.txt -vvv --force . ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#classification-problem-with-stratification",
+    
+    "relUrl": "/examples/amino/README.html#classification-problem-with-stratification"
+  },"119": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "References",
+    "content": ". | Paper: Improved methods for predicting peptide binding affinity to MHC class II molecules | Original Data Set | . ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#references",
+    
+    "relUrl": "/examples/amino/README.html#references"
+  },"120": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Bonus Example: TF-Datasets",
+    "content": "The data set described above is represented in Zero2Neuro as a numpy array. The alternative to this representation is a TF-Dataset, which is more structured, but can be much more efficient when loading the data from disk and managing it in RAM. These efficiencies are particularly visible when the data set is very large (even large enough to not fit entirely in the available RAM). In the following example, we translate the Amino Acid dataset from CSV format to TF-Dataset format. As part of this process, we first split the CSV dataset into 10 folds before saving each fold separately in a TF Dataset file format. These folds can then be reassembled later to form the training, validation, and testing data sets on the fly. Translate the input amino acid tabular data into a set of TF Dataset folds. | Create the local ‘ds’ directory: mkdir ds . | Generate the folded data without performing an experiment | . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt -vvv --data_save_folds ds/amino --data_representation tf-dataset --nogo . Notes: . | --data_save_folds indicates where the TF_dataset directories should be placed. These are placed in ds/amino_fold_00.ds, ds/amino_fold_01.ds, … Each is a directory with a small number of files | --nogo means that only the data are saved and no training is performed during this extraction | . Use the TF-Dataset files instead of the raw amino acid file . The key difference is that we now use an alternative data configuration file: . | data_tf.txt: 10 files, 10 folds, n-fold-cross-validation | data_tf2.txt: 3 files, 3 folds, fixed assignment | data_tf3.txt: 10 files, 5 folds, n-fold-cross-validation; each pair of files is combined to create a single fold | . Example: . python $ZERO2NEURO_PATH/zero2neuro.py @data_tf.txt @experiment.txt @network.txt -vvv . ",
+    "url": "/zero2neuro/dev/examples/amino/README.html#bonus-example-tf-datasets",
+    
+    "relUrl": "/examples/amino/README.html#bonus-example-tf-datasets"
+  },"121": {
+    "doc": "Predicting Peptide Binding from Amino Acid Sequences",
+    "title": "Predicting Peptide Binding from Amino Acid Sequences",
+    "content": " ",
+    "url": "/zero2neuro/dev/examples/amino/README.html",
+    
+    "relUrl": "/examples/amino/README.html"
+  },"122": {
+    "doc": "NetCDF Sample Table (core50 Style)",
+    "title": "Example: Predicting from a Table of NetCDF Samples (core50 Style)",
+    "content": "This example mirrors Core 50 Image Recognition, except each row in the index CSV points to a 2D NetCDF spatial grid instead of a PNG image. | Loader used: Core only (src/dataset.py) — no plugin required. | Problem type: Spatial regression (predict mosquito_count from an 8 x 8 weather grid). | Model type: 2D Convolutional Neural Network ((8, 8, 2) -&gt; 1). | . ",
+    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#example-predicting-from-a-table-of-netcdf-samples-core50-style",
+    
+    "relUrl": "/examples/netcdf_sample_table/README.html#example-predicting-from-a-table-of-netcdf-samples-core50-style"
+  },"123": {
+    "doc": "NetCDF Sample Table (core50 Style)",
+    "title": "How the Data Is Organized",
+    "content": "The dataset has two parts: . | Per-sample NetCDF files (samples/): 100 files (sample_000.nc … sample_099.nc). Each file holds one single example on an 8 x 8 (lat x lon) grid with three variables: temperature, humidity, and wind_speed. | Index table (samples.csv): One row per example linking the filename to its target value: File,mosquito_count sample_000.nc,61.073 sample_001.nc,57.4281 ... | . Zero2Neuro reads samples.csv, opens each samples/&lt;File&gt; through SuperDataSet.load_xarray_np(), stacks the requested variables as channels (8, 8, 2), and builds the full (100, 8, 8, 2) input tensor. ",
+    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#how-the-data-is-organized",
+    
+    "relUrl": "/examples/netcdf_sample_table/README.html#how-the-data-is-organized"
+  },"124": {
+    "doc": "NetCDF Sample Table (core50 Style)",
+    "title": "Configuration Files",
+    "content": ". | Data (data.txt): . | Uses --data_format=tabular with --data_file=samples.csv. | Sets --data_inputs_file_name=File and --data_inputs_file_type=xarray (instead of the default image). | Sets --dataset_indirect_directory=samples so filenames in File resolve inside samples/. | Selects two of the three NetCDF variables with --data_inputs_file_variables temperature humidity. (Leave this flag out to load every data variable in the file, giving (100, 8, 8, 3).) | Reads --data_outputs mosquito_count directly from samples.csv and splits randomly into 5 folds. | . | Network (network.txt): 2D CNN (input_shape 8 8 2) with two 3x3 conv layers (8, 16 filters), pooling, a 16-unit dense layer, and 1 linear output. | Experiment (experiment.txt): MSE loss, MAE metric, learning rate 0.005, 10 epochs, saving results to ./results/. | . ",
+    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#configuration-files",
+    
+    "relUrl": "/examples/netcdf_sample_table/README.html#configuration-files"
+  },"125": {
+    "doc": "NetCDF Sample Table (core50 Style)",
+    "title": "How to Run",
+    "content": "From zero2neuro/examples/netcdf_sample_table/: . python $ZERO2NEURO_PATH/zero2neuro.py @data.txt @experiment.txt @network.txt -vvv --force . Results are written to results/netcdf_sample_table_R00_results.pkl. ",
+    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#how-to-run",
+    
+    "relUrl": "/examples/netcdf_sample_table/README.html#how-to-run"
+  },"126": {
+    "doc": "NetCDF Sample Table (core50 Style)",
+    "title": "Related Examples",
+    "content": ". | Many samples per NetCDF file (no CSV index): see examples/xarray_format/ (core --data_format=xarray) or examples/netcdf_multifile/ (netcdf_loader plugin). | Same table layout with PNG images: see examples/core50/. | . ",
+    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html#related-examples",
+    
+    "relUrl": "/examples/netcdf_sample_table/README.html#related-examples"
+  },"127": {
+    "doc": "NetCDF Sample Table (core50 Style)",
+    "title": "NetCDF Sample Table (core50 Style)",
+    "content": " ",
+    "url": "/zero2neuro/dev/examples/netcdf_sample_table/README.html",
+    
+    "relUrl": "/examples/netcdf_sample_table/README.html"
+  },"128": {
+    "doc": "Daily Rainfall Retrieval",
+    "title": "Daily Rainfall Prediction using Oklahoma Mesonet Data",
+    "content": "The data used in this example comes from the Oklahoma Mesonet, from 1994-2000, which is a network of enviromental monitoring stations around the state of Oklahoma. These monitoring stations provide high quality enviromental measurements and the goal of this example is to use those variables (e.g., temperature, humidity, dewpoint, wind speed) to predict rainfall. We approach this problem in two different ways: . | Regression: Predict the exact rainfall in inches | Classification: Predict whether it rained or not | . Modeling like this is popular in both meterology and agriculture where rainfall predictions could benefit flood watches/warnings and crop managment. ",
+    "url": "/zero2neuro/dev/examples/mesonet/README.html#daily-rainfall-prediction-using-oklahoma-mesonet-data",
+    
+    "relUrl": "/examples/mesonet/README.html#daily-rainfall-prediction-using-oklahoma-mesonet-data"
+  },"129": {
+    "doc": "Daily Rainfall Retrieval",
+    "title": "Data",
+    "content": ". | Source | Regression Dataset | Classification Dataset | . The dataset includes: . | Time (YEAR/MONTH/DAY) | Enviromental variables | Binary rainfall indicator, classification only (RAINED, NO_RAIN) | . ",
+    "url": "/zero2neuro/dev/examples/mesonet/README.html#data",
+    
+    "relUrl": "/examples/mesonet/README.html#data"
+  },"130": {
+    "doc": "Daily Rainfall Retrieval",
+    "title": "Data Configuration",
+    "content": ". | Data Configuration File | . Note: . | Regression only: All inputs are numerical, so no tokenization or embedding is required | This is a subsampled and cleaned up dataset, the notebook for cleaning the dataset is included. | . ",
+    "url": "/zero2neuro/dev/examples/mesonet/README.html#data-configuration",
+    
+    "relUrl": "/examples/mesonet/README.html#data-configuration"
+  },"131": {
+    "doc": "Daily Rainfall Retrieval",
+    "title": "Prediction with Enviromental Data",
+    "content": "Enviromental data is both temporal and spatial as the data comes from different times and locations. The relationships between certain variables, like dew point and atmospheric pressure, can influence rainfall. Unlike sequenced data this dataset is made of indepedent numerical values. However, this problem can be rearranged to take into account prior weather via the data variables. ",
+    "url": "/zero2neuro/dev/examples/mesonet/README.html#prediction-with-enviromental-data",
+    
+    "relUrl": "/examples/mesonet/README.html#prediction-with-enviromental-data"
+  },"132": {
+    "doc": "Daily Rainfall Retrieval",
+    "title": "Networks",
+    "content": "We’ve provided a fully connected architecture for regression and classification: . | Fully Connected Network . | A standard deep neural network using dense layers to learn relationships between the enviromental variables | Is by default regression but can be made into a classification model by passing in the classification override file after the three argument files | . | . ",
+    "url": "/zero2neuro/dev/examples/mesonet/README.html#networks",
+    
+    "relUrl": "/examples/mesonet/README.html#networks"
+  },"133": {
+    "doc": "Daily Rainfall Retrieval",
+    "title": "Notes",
+    "content": "This example helps highlight how a single dataset can support multiple machine learning tasks . | Predicting exact rainfall (regression) | Predicting rainfall occurence (classification) | . ",
+    "url": "/zero2neuro/dev/examples/mesonet/README.html#notes",
+    
+    "relUrl": "/examples/mesonet/README.html#notes"
+  },"134": {
+    "doc": "Daily Rainfall Retrieval",
+    "title": "Interactive Notebook Tutorial",
+    "content": "Tutorial Notebook . ",
+    "url": "/zero2neuro/dev/examples/mesonet/README.html#interactive-notebook-tutorial",
+    
+    "relUrl": "/examples/mesonet/README.html#interactive-notebook-tutorial"
+  },"135": {
+    "doc": "Daily Rainfall Retrieval",
+    "title": "Daily Rainfall Retrieval",
+    "content": " ",
+    "url": "/zero2neuro/dev/examples/mesonet/README.html",
+    
+    "relUrl": "/examples/mesonet/README.html"
   },"136": {
     "doc": "Cartesian Experiments",
     "title": "Performing Many Experiments (Advanced)",
@@ -1917,229 +1917,229 @@
     
     "relUrl": "/tests/"
   },"274": {
-    "doc": "Frequently Asked Questions",
-    "title": "Frequently Asked Questions",
-    "content": " ",
-    "url": "/zero2neuro/dev/docs/faq/",
-    
-    "relUrl": "/docs/faq/"
-  },"275": {
-    "doc": "Frequently Asked Questions",
-    "title": "Constructing Data Sets",
-    "content": ". | How do I split my one data file into 80% training, 10% validation, and 10% testing? | . The simple way to implement this is to: . | Split the data randomly into 10 folds | Use Holistic N-Fold Cross-Validation using the default training set size (N-2=8 folds) | . ",
-    "url": "/zero2neuro/dev/docs/faq/#constructing-data-sets",
-    
-    "relUrl": "/docs/faq/#constructing-data-sets"
-  },"276": {
-    "doc": "Getting Started",
-    "title": "Getting Started with Zero2Neuro",
-    "content": " ",
-    "url": "/zero2neuro/dev/docs/getting_started/#getting-started-with-zero2neuro",
-    
-    "relUrl": "/docs/getting_started/#getting-started-with-zero2neuro"
-  },"277": {
-    "doc": "Getting Started",
-    "title": "Existing Python/Zero2Neuro Environments (easy)",
-    "content": "We have multiple options for accessing pre-existing Python and Zero2Neuro environments . | Oklahoma researchers and students: OU Supercomputer | (many) US University researchers and students: Jupyter Lab | . ",
-    "url": "/zero2neuro/dev/docs/getting_started/#existing-pythonzero2neuro-environments-easy",
-    
-    "relUrl": "/docs/getting_started/#existing-pythonzero2neuro-environments-easy"
-  },"278": {
-    "doc": "Getting Started",
-    "title": "Setting up Your Own Environment (advanced)",
-    "content": "Python: . | General instructions: Setting up a Python Virtual Environment; see Using a requirements file | Requirements File for Zero2Neuro | . Zero2Neuro: . | Download and Configure Zero2Neuro | . ",
-    "url": "/zero2neuro/dev/docs/getting_started/#setting-up-your-own-environment-advanced",
-    
-    "relUrl": "/docs/getting_started/#setting-up-your-own-environment-advanced"
-  },"279": {
-    "doc": "Getting Started",
-    "title": "Getting Started",
-    "content": " ",
-    "url": "/zero2neuro/dev/docs/getting_started/",
-    
-    "relUrl": "/docs/getting_started/"
-  },"280": {
-    "doc": "Zero2Neuro Engine",
-    "title": "Zero2Neuro Engine",
-    "content": "The Zero2Neuro engine is responsible for model training and evaluation. Specifically, the flow of the engine execution is: . | Parsing command line arguments and performing compatibility checks | Loading and organizing the data | Constructing and training the model | Evaluating model performance | Generating performance reports in both pickle and xlsx formats | Saving the model to a file for later use | . Typically, the arguments associated with the engine are specified in their own experiment.txt or experiment_config.txt file. The following is an example derived from the Amino Acid Example . # Experiment and output file base names --experiment_name=amino_acid --results_path=./results --output_file_base={args.experiment_name}_{args.network_type}_R{args.data_rotation:02d} # Save the trained model --save_model # Generate a picture of the specified model --render_model # Loss function determines what is minimized during training # MAE = Mean Absolute Error --loss=mae # Additional metrics that may be of interesting # MSE = Mean Squared Error --metrics mae mse ### Training details # Size of individual training passes --learning_rate=0.0001 # Maximum number of training passes --epochs=5000 # How many examples to present at a time # (often determined by total number of examples and memory constraints) --batch=4096 # Conditions for halting the training before the maximum number of passes is reached # We are looking for a low point in the monitor variable (typically an error) # Turn on early stopping --early_stopping # Metric to be considered for identifying the low error point. val_loss is # often the right choice --early_stopping_monitor=val_loss # How many training passes to perform after the apparent minimum is reached --early_stopping_patience=250 # Which data to include in the output pickle file --log_training_set --log_validation_set --log_testing_set . ",
-    "url": "/zero2neuro/dev/docs/modules/zero2neuro/",
-    
-    "relUrl": "/docs/modules/zero2neuro/"
-  },"281": {
-    "doc": "Zero2Neuro Engine",
-    "title": "More Details (Intermediate)",
-    "content": ". | Training the Model | Saving Results | Monitoring Training with Weights and Biases | . ",
-    "url": "/zero2neuro/dev/docs/modules/zero2neuro/#more-details-intermediate",
-    
-    "relUrl": "/docs/modules/zero2neuro/#more-details-intermediate"
-  },"282": {
-    "doc": "Scikit-Learn Models",
-    "title": "Scikit-Learn Models",
-    "content": "As an alternative to deep neural networks, one can also construct Scikit-Learn based models. Using the arguments, the user specifies a Scikit-Learn Pipeline, which consists of a sequence of individual Scikit-Learn modules. A pipeline typically consists of some number of preprocessing modules (e.g., feature normalization, or imputation), followed by a standard supervised module (e.g., linear regression, decision tree regression), or unsupervised model (e.g., k-means clustering). ",
-    "url": "/zero2neuro/dev/docs/modules/sklearn/",
-    
-    "relUrl": "/docs/modules/sklearn/"
-  },"283": {
-    "doc": "Scikit-Learn Models",
-    "title": "Example 1: Linear Regression",
-    "content": "Linear regression can be performed using the training inputs and corresponding outputs. This can be configured using a network or model file: . --network_type=sklearn --skl_pipeline LinearRegression . ",
-    "url": "/zero2neuro/dev/docs/modules/sklearn/#example-1-linear-regression",
-    
-    "relUrl": "/docs/modules/sklearn/#example-1-linear-regression"
-  },"284": {
-    "doc": "Scikit-Learn Models",
-    "title": "Example 2: Linear Regression with Polynomial Features",
-    "content": "We can first transform the input features using a Polynomial transformation, and then perform linear regression using this expanded feature space. The model file can look like this: . --network_type=sklearn --skl_pipeline PolynomialFeatures LinearRegression --skl_poly_degree=2 . ",
-    "url": "/zero2neuro/dev/docs/modules/sklearn/#example-2-linear-regression-with-polynomial-features",
-    
-    "relUrl": "/docs/modules/sklearn/#example-2-linear-regression-with-polynomial-features"
-  },"285": {
-    "doc": "Scikit-Learn Models",
-    "title": "Example 3: Ridge Regression with Polynomial Features",
-    "content": "Ridge Regression is a linear regression method that adds a regularization term that helps to prevent the model from overfitting the input data. Here is an example model file: . --network_type=sklearn --skl_pipeline PolynomialFeatures Ridge --skl_poly_degree=2 --L2_regularization=0.01 . ",
-    "url": "/zero2neuro/dev/docs/modules/sklearn/#example-3-ridge-regression-with-polynomial-features",
-    
-    "relUrl": "/docs/modules/sklearn/#example-3-ridge-regression-with-polynomial-features"
-  },"286": {
-    "doc": "Scikit-Learn Models",
-    "title": "Example 4: Decision Tree Classifier",
-    "content": "Using a single decision tree to solve the problem . --network_type=sklearn --skl_pipeline DecisionTreeClassifier . ",
-    "url": "/zero2neuro/dev/docs/modules/sklearn/#example-4-decision-tree-classifier",
-    
-    "relUrl": "/docs/modules/sklearn/#example-4-decision-tree-classifier"
-  },"287": {
-    "doc": "Scikit-Learn Models",
-    "title": "Example 5: Random Forest Classifier",
-    "content": "Here, we are using a forest of decision trees to solve the problem. Each tree can have a depth of at most 2. Note: the RandomForestClassifier expects the desired outputs to be a vector (the base representation for tabular data uses a Nx1 matrix). TransformOutputRavel transforms the desired outputs so that they are in a format that is acceptable to this classifier. --network_type=sklearn --skl_y_pipeline TransformOutputRavel --skl_pipeline RandomForestClassifier --skl_n_estimators=100 --skl_max_depth=2 . ",
-    "url": "/zero2neuro/dev/docs/modules/sklearn/#example-5-random-forest-classifier",
-    
-    "relUrl": "/docs/modules/sklearn/#example-5-random-forest-classifier"
-  },"288": {
-    "doc": "Scikit-Learn Models",
-    "title": "Details",
-    "content": ". | All pipeline elements in Zero2Neuro use the same name as the corresponding Scikit-Learn class constructors (e.g., LinearRegression, Ridge, PolynomialFeatures). | --save_model will save the trained Pipeline model into a pickle file named XXX_model.pkl. | The pickle file contains a single dictionary. | The dictionary contains the keys: . | ‘model’: the trained Pipeline model | ‘y_preprocessor_pipeline’: output preprocessor Pipeline (None if no preprocessing) | . | . | Following training, a results file will be created. This file is named XXX_results.pkl and contains many of the same keys as the deep neural network results files, including: . | scores for the training, validation, and testing data sets | the inputs, outputs, and predictiosn for the training (--log_training_set), validation (--log_validation_set), and testing (--log_testing_set) data sets. | . | . ",
-    "url": "/zero2neuro/dev/docs/modules/sklearn/#details",
-    
-    "relUrl": "/docs/modules/sklearn/#details"
-  },"289": {
-    "doc": "Scikit-Learn Models",
-    "title": "Supported Scikit-Learn Modules",
-    "content": "The following types of Scikit-Learn modules are supported in Zero2Neuro: . | Preprocessors: feature scaling, polynomial features, and spline transformations | Linear Models: regression, classification, and regularized linear methods | Clustering: unsupervised partitioning and density-based methods | Decision Trees: single-tree classifiers and regressors | Decomposition Methods: matrix factorization and dimensionality reduction (PCA, NMF, ICA, SVD) | Ensemble Methods: boosting, bagging, and random forest methods | Imputers: missing value imputation | Gaussian Mixture Models: probabilistic density estimation | Manifold Methods: non-linear dimensionality reduction | Naive Bayes: probabilistic classifiers based on Bayes’ theorem | Support Vector Machines: kernel-based classification and regression . | Desired Output Preprocessing: a separate Pipeline for implementing transformations of the desired outputs. | . ",
-    "url": "/zero2neuro/dev/docs/modules/sklearn/#supported-scikit-learn-modules",
-    
-    "relUrl": "/docs/modules/sklearn/#supported-scikit-learn-modules"
-  },"290": {
-    "doc": "Scikit-Learn Models",
-    "title": "Scikit-Learn Notes",
-    "content": ". | Scikit-Learn models can only be trained and evaluated using data that are not in the TF-Dataset format. | There is currently no compatibility checking to ensure that the sequence of Scikit-Learn models in the specified pipeline will function together. | . ",
-    "url": "/zero2neuro/dev/docs/modules/sklearn/#scikit-learn-notes",
-    
-    "relUrl": "/docs/modules/sklearn/#scikit-learn-notes"
-  },"291": {
-    "doc": "Network Builder",
-    "title": "Network Builder",
-    "content": "The Network Builder module is responsible for creating the specific neural network model for your experiments. The details of the network type (schema), the number and types of layers, and nature of the network output are all specified using arguments within a configuration file (typically the network configuration file). ",
-    "url": "/zero2neuro/dev/docs/modules/networkbuilder/",
-    
-    "relUrl": "/docs/modules/networkbuilder/"
-  },"292": {
-    "doc": "Network Builder",
-    "title": "Prediction Problem Types",
-    "content": "Deep neural networks solve a range of different problem types, determined by the: . | the output of the model and how it is interpretted, | how the desired outputs are expressed, and | the loss function that is used to compare model outputs to the desired outputs | . The fundamental types of prediction problem supported by Zero2Neuro are Regression and Classification. Regression . | Output type: a real (continuous) value, a vector of real values, or any shaped tensor of values | Output interpretation: any continuous prediction, such as rainfall rate, or stock price | Desired outputs: also real values | Loss function: it is not uncommon to use Mean Squared Error (mse) or Mean Absolute Error (mae) | . Binary Classification . | Output type: a continous value in the range 0..1 (or any shaped tensor) | Output interpretation: the probability of some event, such as the probability that a protein will bind to some molecule, or the probability that an image contains a cat | Desired outputs: binary values (0 or 1) | Loss function: binary cross-entropy | . Categorical Classification . | Output type: a vector of continuous values that 1) each fall in the range 0..1, and 2) sum to 1 | Output interpretation: probability distribution over a discrete set of choices | Desired outputs: two typical options: . | Categorical Classification: One-hot encoded representation of the correct choice (all zeros, except for a single one in the correct position) | Sparse Categorical Classification: a single natural integer (0, 1, 2, …) that corresponds to the correct answer | . | Loss function: two options: . | categrocial cross-entropy | sparse categorical cross-entropy | . | . ",
-    "url": "/zero2neuro/dev/docs/modules/networkbuilder/#prediction-problem-types",
-    
-    "relUrl": "/docs/modules/networkbuilder/#prediction-problem-types"
-  },"293": {
-    "doc": "Network Builder",
-    "title": "Network Architectures Types",
-    "content": "Different architecture types apply to different forms of model inputs and model outputs. Zero2Neuro includes schemata for a number of common network architecture types. Each architecture type supports regression and classification problems, depending on how it is configured. The key network types are: . | Fully-Connected Networks: . | The input is typically a continuous vector of some size | The output is also some scalar value or vector | . | Convolutional Neural Networks (CNNs): . | The input contains some form of spatial or temporal structure, including: . | A a squence of vectors (a 1-dimensional input) . | Example: the position and velocity of some object over time | Example: a sequence of words | . | A 2D grid of vectors (a 2-dimensional input) . | Example: a color image | . | A 3D grid of vectors (a 3-dimensional input) . | Example: a description of the atmosphere in terms of a vector at each 3D grid cell (e.g., the temperature, pressure, and speed of each voxel) | . | . | The output is some scalar value or vector | . | Recurrent Neural Networks (RNNs): . | The input contains some 1D spatial or temporal structure | The output can be either: . | A scalar value or vector | A 1D sequence of scalar values or vectors (often, there is one output vector for each input vector) | . | . | . ",
-    "url": "/zero2neuro/dev/docs/modules/networkbuilder/#network-architectures-types",
-    
-    "relUrl": "/docs/modules/networkbuilder/#network-architectures-types"
-  },"294": {
-    "doc": "Network Builder",
-    "title": "More Details",
-    "content": ". | Introduction to Neural Networks (Tutorial) | Network Schemata . | Fully-Connected Neural Network (Beginner) | Convolutional Neural Network (Intermediate) | Recurrent Neural Network (Intermediate) | . | Model-Embedded Preprocessing (Intermediate) . | Tokenization and Embedding | Input Batch Normalization | . | . ",
-    "url": "/zero2neuro/dev/docs/modules/networkbuilder/#more-details",
-    
-    "relUrl": "/docs/modules/networkbuilder/#more-details"
-  },"295": {
-    "doc": "SuperDataSet",
-    "title": "SuperDataSet",
-    "content": "SuperDataSet is responsible for loading your data and configuring it for a training/evaluation experiment. We support a range of file formats and configuration options. ",
-    "url": "/zero2neuro/dev/docs/modules/superdataset/",
-    
-    "relUrl": "/docs/modules/superdataset/"
-  },"296": {
-    "doc": "SuperDataSet",
-    "title": "Data Sets",
-    "content": "A data set for machine learning is composed of a set of examples. Often, a single example is composed of an input/desired output pair, meaning that for a given numerical input, the ideal model will produce the desired output. For any machine learning experiment, it is important to distinguish between several different data set types: . | Training data sets are used to adjust the parameters of a model. In the deep network context, these parameters are adjusted incrementally to gradually reduce the prediction errors made by the model on the training data set. | Validation data sets are independent of the training set and are used to: . | Evaluate the performance of a model at each training step. This information is often used to detech when training is complete. | Compare the model to itself under different choices of hyper-parameter sets. | . | Test data sets are independent of both the training and validation data sets, and act as a simulation of possible future data sets. As such, a test data set is used only for the final evaluation of a model after hyper-parameter choices are made. | . ",
-    "url": "/zero2neuro/dev/docs/modules/superdataset/#data-sets",
-    
-    "relUrl": "/docs/modules/superdataset/#data-sets"
-  },"297": {
-    "doc": "SuperDataSet",
-    "title": "Stochastic Nature of Machine Learning Training and Evaluation",
-    "content": "The training of machine-learned models is a stochastic process due to a range of factors, including: . | the selection of the data used for training, validatin, and testing, | the initial choices for the model parameters (which are randomly selected), and | random factors during the training process (e.g., random assignment of examples to training batches, or Dropout). | . The consequence of these random processes is that when we train a model multiple times (even when we think the conditions are the same), the performance of the model (e.g., accuracy) can vary to some degree. Using statistical language, we say that the performance is a random variable. In practice, this means that training and evaluating a model cannot be done just once - if we want to show that a model is doing its job and doing it well, then we must show that it does so consistently under different training and evaluation conditions. SuperDataSet provides support for a range of different ways of constructing data sets, depending on what your goals are - all the way from only using a training set for a quick, informal exaperiment, to assembling multiple training, validation, and testing data sets to be used for formal evalution, including Cross-Validation. ",
-    "url": "/zero2neuro/dev/docs/modules/superdataset/#stochastic-nature-of-machine-learning-training-and-evaluation",
-    
-    "relUrl": "/docs/modules/superdataset/#stochastic-nature-of-machine-learning-training-and-evaluation"
-  },"298": {
-    "doc": "SuperDataSet",
-    "title": "SuperDataSet Topics",
-    "content": ". | Example: Loading Data Files | Supported File Types | Intermediate: Data Files to Data Sets | Advanced: Internal Data Representation | . ",
-    "url": "/zero2neuro/dev/docs/modules/superdataset/#superdataset-topics",
-    
-    "relUrl": "/docs/modules/superdataset/#superdataset-topics"
-  },"299": {
-    "doc": "Advanced Experiments",
-    "title": "Conducting Advanced Experiments",
-    "content": ". | Performing many experiments at once | . ",
-    "url": "/zero2neuro/dev/docs/modules/experiments/#conducting-advanced-experiments",
-    
-    "relUrl": "/docs/modules/experiments/#conducting-advanced-experiments"
-  },"300": {
-    "doc": "Advanced Experiments",
-    "title": "Advanced Experiments",
-    "content": " ",
-    "url": "/zero2neuro/dev/docs/modules/experiments/",
-    
-    "relUrl": "/docs/modules/experiments/"
-  },"301": {
-    "doc": "Zero2Neuro Modules",
-    "title": "Zero2Neuro Modules",
-    "content": "Zero2Neuro consistis of three primary modules that work together to allow you to import your data (SuperDataset), create your ML model (Network Builder), and conduct training and evaluation of that model (Zero2Neuro Training and Evaluation Engine). Each module is configured with a set of command-line arguments that can conveniently partitioned into separate configuration text files. ",
-    "url": "/zero2neuro/dev/docs/modules/",
-    
-    "relUrl": "/docs/modules/"
-  },"302": {
-    "doc": "Zero2Neuro Modules",
-    "title": "Modules",
-    "content": ". | SuperDataSet . | Import one or more files containing data | Construct from these data: training, validation, and testing data sets | . | Network Builder . | Create a deep neural network that implements your model | Supported DNN types include: . | Fully-connected networks (FCNs) | Convolutional neural networks (CNNs) | Recurrent neural networks (RNNs), including simple RNNs, Long-Short-Term Memory networks (LSTMs), and Gated Recurrent Unit-based networks (GRUs) | . | . | Zero2Neuro Engine . | Use the training and validation data sets to train the model until specified criteria are met | (Weights and Biases support)[https://wandb.ai] for tracking and comparing models | Evaluation of the trained model against each of the training, validation, and testing data sets | Generation of reports for further analysis | . | Scikit-Learn Models: Building models using Scikit-Learn | . ",
-    "url": "/zero2neuro/dev/docs/modules/#modules",
-    
-    "relUrl": "/docs/modules/#modules"
-  },"303": {
-    "doc": "Zero2Neuro Modules",
-    "title": "Advanced Topics",
-    "content": ". | Advanced Experiments | . ",
-    "url": "/zero2neuro/dev/docs/modules/#advanced-topics",
-    
-    "relUrl": "/docs/modules/#advanced-topics"
-  },"304": {
     "doc": "Zero2Neuro Examples",
     "title": "Zero2Neuro Examples",
     "content": "The following examples explore the essential features of Zero2Neuro, inluding different data formats and network architectures. | Exclusive-Or: simple 2-input, 1-output logic problem. | Problem type: logistic regression | Input data: binary feature vector | Model type: fully-connected | Data file type: csv | Loss function: mean squared error | . | Iris: UCI iris flower classification problem . | Problem type: classification | Input data: feature vector | Model type: fully-connected | Data file type: csv | 4 input features | 3 classes specified using strings for categorical variable values | Loss function: sparse categorical cross-entropy | Metric: sparse categorical accuracy | Cross-Validation for generating training/validation/testing data sets | . | Wisconsin Diagnostic Breast Cancer . | Problem type: classification | Input data: feature vector | Model type: fully-connected | Data file type: csv | 30 input features | Estimate the probability of being in class M | Loss function: binary cross-entropy | Metric: binary accuracy | Cross-Validation for generating training/validation/testing data sets | . | Daily Rainfall Retrieval: Oklahoma Mesonet rainfall estimation from other weather sensors . | Problem type: both regression and classification | Input data: feature vector | Model type: fully-connected | Data file type: csv | ?? input features | Can be configured as either a continuous estimation problem or a rain/no rain classification problem | Loss functions: mean absolute error (mae) / Sparse categorical cross-entropy | Metrics: n/a / Sparse categorical accuracy | Cross-Validation for generating training/validation/testing data sets | . | Predicting Peptide Binding from Amino Acid Sequences . | Problem type: both regression and classification | Input data: strings of amino acid sequences | Model type: examples with fully-connected, convolutional neural network (1D), and recurrent neural network . | Tokenization by character (one character per amino acid) | Embedding: translate integer token ID to a vector | . | Data file type: csv | One input feature: variable length string | One output: either scaled binding affinity (0 … 1) or binary class | Loss functions: mean absolute error or binary cross-entropy | Metrics: mse/mae or binary accuracy | N-fold cross-validation | TF Datasets . | Example of translating CSV file to TF Dataset folds | Use of TF Dataset folds instead of CSV file | . | . | Sentiment140 Natural Language Processing . | Problem type: classification | Input data: strings of natural language | Model type: recurrent neural network . | Tokenization by whitespace (each token is a unique word) | Embedding: translate integer token ID to a vector | . | Data file type: csv | One input feature: string containing social media post | One output: whether the sentiment was positive (1) or negative (0) | Loss functions: binary cross-entropy | Metrics: binary accuracy | N-fold cross validation | . | Core 50 Image Recognition: Object classification problem from images . | Problem type: classification | Input data: images | Model type: convolutional neural network (2D) | Data file type: csv that refers to a set of images (tabular-indirect) . | Note: the image data are not included in this repository | . | Images are 128x128 in size | Output: 2 classes (though there are 10 available in the full data set) | Loss function: sparse categorical cross-entropy | Metrics: sparse categorical accuracy | Cross-Validation | . | Chesapeake Bay Pixel Classification: Pixel classification from satellite images . | Problem type: classification | Input data: images | Model type: U-Net (2D) | Data file type: TF-Datasets that contain the images and labels for each pixel directly . | Note: The datasets are not included in this repository | . | Images are 256x256 with 26 channels | Output: 7 classes | Loss function: Sparse Categorical Cross-entropy | Metrics: Sparse Categorical Accuracy | . | . ",
     "url": "/zero2neuro/dev/examples/",
     
     "relUrl": "/examples/"
-  },"305": {
+  },"275": {
     "doc": "Zero2Neuro Examples",
     "title": "Test Examples",
     "content": "In addition to the standard examples, we also have a set of tests that exercise different Zero2Neuro features. See Test Example Documentation . ",
     "url": "/zero2neuro/dev/examples/#test-examples",
     
     "relUrl": "/examples/#test-examples"
+  },"276": {
+    "doc": "Scikit-Learn Models",
+    "title": "Scikit-Learn Models",
+    "content": "As an alternative to deep neural networks, one can also construct Scikit-Learn based models. Using the arguments, the user specifies a Scikit-Learn Pipeline, which consists of a sequence of individual Scikit-Learn modules. A pipeline typically consists of some number of preprocessing modules (e.g., feature normalization, or imputation), followed by a standard supervised module (e.g., linear regression, decision tree regression), or unsupervised model (e.g., k-means clustering). ",
+    "url": "/zero2neuro/dev/docs/modules/sklearn/",
+    
+    "relUrl": "/docs/modules/sklearn/"
+  },"277": {
+    "doc": "Scikit-Learn Models",
+    "title": "Example 1: Linear Regression",
+    "content": "Linear regression can be performed using the training inputs and corresponding outputs. This can be configured using a network or model file: . --network_type=sklearn --skl_pipeline LinearRegression . ",
+    "url": "/zero2neuro/dev/docs/modules/sklearn/#example-1-linear-regression",
+    
+    "relUrl": "/docs/modules/sklearn/#example-1-linear-regression"
+  },"278": {
+    "doc": "Scikit-Learn Models",
+    "title": "Example 2: Linear Regression with Polynomial Features",
+    "content": "We can first transform the input features using a Polynomial transformation, and then perform linear regression using this expanded feature space. The model file can look like this: . --network_type=sklearn --skl_pipeline PolynomialFeatures LinearRegression --skl_poly_degree=2 . ",
+    "url": "/zero2neuro/dev/docs/modules/sklearn/#example-2-linear-regression-with-polynomial-features",
+    
+    "relUrl": "/docs/modules/sklearn/#example-2-linear-regression-with-polynomial-features"
+  },"279": {
+    "doc": "Scikit-Learn Models",
+    "title": "Example 3: Ridge Regression with Polynomial Features",
+    "content": "Ridge Regression is a linear regression method that adds a regularization term that helps to prevent the model from overfitting the input data. Here is an example model file: . --network_type=sklearn --skl_pipeline PolynomialFeatures Ridge --skl_poly_degree=2 --L2_regularization=0.01 . ",
+    "url": "/zero2neuro/dev/docs/modules/sklearn/#example-3-ridge-regression-with-polynomial-features",
+    
+    "relUrl": "/docs/modules/sklearn/#example-3-ridge-regression-with-polynomial-features"
+  },"280": {
+    "doc": "Scikit-Learn Models",
+    "title": "Example 4: Decision Tree Classifier",
+    "content": "Using a single decision tree to solve the problem . --network_type=sklearn --skl_pipeline DecisionTreeClassifier . ",
+    "url": "/zero2neuro/dev/docs/modules/sklearn/#example-4-decision-tree-classifier",
+    
+    "relUrl": "/docs/modules/sklearn/#example-4-decision-tree-classifier"
+  },"281": {
+    "doc": "Scikit-Learn Models",
+    "title": "Example 5: Random Forest Classifier",
+    "content": "Here, we are using a forest of decision trees to solve the problem. Each tree can have a depth of at most 2. Note: the RandomForestClassifier expects the desired outputs to be a vector (the base representation for tabular data uses a Nx1 matrix). TransformOutputRavel transforms the desired outputs so that they are in a format that is acceptable to this classifier. --network_type=sklearn --skl_y_pipeline TransformOutputRavel --skl_pipeline RandomForestClassifier --skl_n_estimators=100 --skl_max_depth=2 . ",
+    "url": "/zero2neuro/dev/docs/modules/sklearn/#example-5-random-forest-classifier",
+    
+    "relUrl": "/docs/modules/sklearn/#example-5-random-forest-classifier"
+  },"282": {
+    "doc": "Scikit-Learn Models",
+    "title": "Details",
+    "content": ". | All pipeline elements in Zero2Neuro use the same name as the corresponding Scikit-Learn class constructors (e.g., LinearRegression, Ridge, PolynomialFeatures). | --save_model will save the trained Pipeline model into a pickle file named XXX_model.pkl. | The pickle file contains a single dictionary. | The dictionary contains the keys: . | ‘model’: the trained Pipeline model | ‘y_preprocessor_pipeline’: output preprocessor Pipeline (None if no preprocessing) | . | . | Following training, a results file will be created. This file is named XXX_results.pkl and contains many of the same keys as the deep neural network results files, including: . | scores for the training, validation, and testing data sets | the inputs, outputs, and predictiosn for the training (--log_training_set), validation (--log_validation_set), and testing (--log_testing_set) data sets. | . | . ",
+    "url": "/zero2neuro/dev/docs/modules/sklearn/#details",
+    
+    "relUrl": "/docs/modules/sklearn/#details"
+  },"283": {
+    "doc": "Scikit-Learn Models",
+    "title": "Supported Scikit-Learn Modules",
+    "content": "The following types of Scikit-Learn modules are supported in Zero2Neuro: . | Preprocessors: feature scaling, polynomial features, and spline transformations | Linear Models: regression, classification, and regularized linear methods | Clustering: unsupervised partitioning and density-based methods | Decision Trees: single-tree classifiers and regressors | Decomposition Methods: matrix factorization and dimensionality reduction (PCA, NMF, ICA, SVD) | Ensemble Methods: boosting, bagging, and random forest methods | Imputers: missing value imputation | Gaussian Mixture Models: probabilistic density estimation | Manifold Methods: non-linear dimensionality reduction | Naive Bayes: probabilistic classifiers based on Bayes’ theorem | Support Vector Machines: kernel-based classification and regression . | Desired Output Preprocessing: a separate Pipeline for implementing transformations of the desired outputs. | . ",
+    "url": "/zero2neuro/dev/docs/modules/sklearn/#supported-scikit-learn-modules",
+    
+    "relUrl": "/docs/modules/sklearn/#supported-scikit-learn-modules"
+  },"284": {
+    "doc": "Scikit-Learn Models",
+    "title": "Scikit-Learn Notes",
+    "content": ". | Scikit-Learn models can only be trained and evaluated using data that are not in the TF-Dataset format. | There is currently no compatibility checking to ensure that the sequence of Scikit-Learn models in the specified pipeline will function together. | . ",
+    "url": "/zero2neuro/dev/docs/modules/sklearn/#scikit-learn-notes",
+    
+    "relUrl": "/docs/modules/sklearn/#scikit-learn-notes"
+  },"285": {
+    "doc": "SuperDataSet",
+    "title": "SuperDataSet",
+    "content": "SuperDataSet is responsible for loading your data and configuring it for a training/evaluation experiment. We support a range of file formats and configuration options. ",
+    "url": "/zero2neuro/dev/docs/modules/superdataset/",
+    
+    "relUrl": "/docs/modules/superdataset/"
+  },"286": {
+    "doc": "SuperDataSet",
+    "title": "Data Sets",
+    "content": "A data set for machine learning is composed of a set of examples. Often, a single example is composed of an input/desired output pair, meaning that for a given numerical input, the ideal model will produce the desired output. For any machine learning experiment, it is important to distinguish between several different data set types: . | Training data sets are used to adjust the parameters of a model. In the deep network context, these parameters are adjusted incrementally to gradually reduce the prediction errors made by the model on the training data set. | Validation data sets are independent of the training set and are used to: . | Evaluate the performance of a model at each training step. This information is often used to detech when training is complete. | Compare the model to itself under different choices of hyper-parameter sets. | . | Test data sets are independent of both the training and validation data sets, and act as a simulation of possible future data sets. As such, a test data set is used only for the final evaluation of a model after hyper-parameter choices are made. | . ",
+    "url": "/zero2neuro/dev/docs/modules/superdataset/#data-sets",
+    
+    "relUrl": "/docs/modules/superdataset/#data-sets"
+  },"287": {
+    "doc": "SuperDataSet",
+    "title": "Stochastic Nature of Machine Learning Training and Evaluation",
+    "content": "The training of machine-learned models is a stochastic process due to a range of factors, including: . | the selection of the data used for training, validatin, and testing, | the initial choices for the model parameters (which are randomly selected), and | random factors during the training process (e.g., random assignment of examples to training batches, or Dropout). | . The consequence of these random processes is that when we train a model multiple times (even when we think the conditions are the same), the performance of the model (e.g., accuracy) can vary to some degree. Using statistical language, we say that the performance is a random variable. In practice, this means that training and evaluating a model cannot be done just once - if we want to show that a model is doing its job and doing it well, then we must show that it does so consistently under different training and evaluation conditions. SuperDataSet provides support for a range of different ways of constructing data sets, depending on what your goals are - all the way from only using a training set for a quick, informal exaperiment, to assembling multiple training, validation, and testing data sets to be used for formal evalution, including Cross-Validation. ",
+    "url": "/zero2neuro/dev/docs/modules/superdataset/#stochastic-nature-of-machine-learning-training-and-evaluation",
+    
+    "relUrl": "/docs/modules/superdataset/#stochastic-nature-of-machine-learning-training-and-evaluation"
+  },"288": {
+    "doc": "SuperDataSet",
+    "title": "SuperDataSet Topics",
+    "content": ". | Example: Loading Data Files | Supported File Types | Intermediate: Data Files to Data Sets | Advanced: Internal Data Representation | . ",
+    "url": "/zero2neuro/dev/docs/modules/superdataset/#superdataset-topics",
+    
+    "relUrl": "/docs/modules/superdataset/#superdataset-topics"
+  },"289": {
+    "doc": "Zero2Neuro Engine",
+    "title": "Zero2Neuro Engine",
+    "content": "The Zero2Neuro engine is responsible for model training and evaluation. Specifically, the flow of the engine execution is: . | Parsing command line arguments and performing compatibility checks | Loading and organizing the data | Constructing and training the model | Evaluating model performance | Generating performance reports in both pickle and xlsx formats | Saving the model to a file for later use | . Typically, the arguments associated with the engine are specified in their own experiment.txt or experiment_config.txt file. The following is an example derived from the Amino Acid Example . # Experiment and output file base names --experiment_name=amino_acid --results_path=./results --output_file_base={args.experiment_name}_{args.network_type}_R{args.data_rotation:02d} # Save the trained model --save_model # Generate a picture of the specified model --render_model # Loss function determines what is minimized during training # MAE = Mean Absolute Error --loss=mae # Additional metrics that may be of interesting # MSE = Mean Squared Error --metrics mae mse ### Training details # Size of individual training passes --learning_rate=0.0001 # Maximum number of training passes --epochs=5000 # How many examples to present at a time # (often determined by total number of examples and memory constraints) --batch=4096 # Conditions for halting the training before the maximum number of passes is reached # We are looking for a low point in the monitor variable (typically an error) # Turn on early stopping --early_stopping # Metric to be considered for identifying the low error point. val_loss is # often the right choice --early_stopping_monitor=val_loss # How many training passes to perform after the apparent minimum is reached --early_stopping_patience=250 # Which data to include in the output pickle file --log_training_set --log_validation_set --log_testing_set . ",
+    "url": "/zero2neuro/dev/docs/modules/zero2neuro/",
+    
+    "relUrl": "/docs/modules/zero2neuro/"
+  },"290": {
+    "doc": "Zero2Neuro Engine",
+    "title": "More Details (Intermediate)",
+    "content": ". | Training the Model | Saving Results | Monitoring Training with Weights and Biases | . ",
+    "url": "/zero2neuro/dev/docs/modules/zero2neuro/#more-details-intermediate",
+    
+    "relUrl": "/docs/modules/zero2neuro/#more-details-intermediate"
+  },"291": {
+    "doc": "Advanced Experiments",
+    "title": "Conducting Advanced Experiments",
+    "content": ". | Performing many experiments at once | . ",
+    "url": "/zero2neuro/dev/docs/modules/experiments/#conducting-advanced-experiments",
+    
+    "relUrl": "/docs/modules/experiments/#conducting-advanced-experiments"
+  },"292": {
+    "doc": "Advanced Experiments",
+    "title": "Advanced Experiments",
+    "content": " ",
+    "url": "/zero2neuro/dev/docs/modules/experiments/",
+    
+    "relUrl": "/docs/modules/experiments/"
+  },"293": {
+    "doc": "Network Builder",
+    "title": "Network Builder",
+    "content": "The Network Builder module is responsible for creating the specific neural network model for your experiments. The details of the network type (schema), the number and types of layers, and nature of the network output are all specified using arguments within a configuration file (typically the network configuration file). ",
+    "url": "/zero2neuro/dev/docs/modules/networkbuilder/",
+    
+    "relUrl": "/docs/modules/networkbuilder/"
+  },"294": {
+    "doc": "Network Builder",
+    "title": "Prediction Problem Types",
+    "content": "Deep neural networks solve a range of different problem types, determined by the: . | the output of the model and how it is interpretted, | how the desired outputs are expressed, and | the loss function that is used to compare model outputs to the desired outputs | . The fundamental types of prediction problem supported by Zero2Neuro are Regression and Classification. Regression . | Output type: a real (continuous) value, a vector of real values, or any shaped tensor of values | Output interpretation: any continuous prediction, such as rainfall rate, or stock price | Desired outputs: also real values | Loss function: it is not uncommon to use Mean Squared Error (mse) or Mean Absolute Error (mae) | . Binary Classification . | Output type: a continous value in the range 0..1 (or any shaped tensor) | Output interpretation: the probability of some event, such as the probability that a protein will bind to some molecule, or the probability that an image contains a cat | Desired outputs: binary values (0 or 1) | Loss function: binary cross-entropy | . Categorical Classification . | Output type: a vector of continuous values that 1) each fall in the range 0..1, and 2) sum to 1 | Output interpretation: probability distribution over a discrete set of choices | Desired outputs: two typical options: . | Categorical Classification: One-hot encoded representation of the correct choice (all zeros, except for a single one in the correct position) | Sparse Categorical Classification: a single natural integer (0, 1, 2, …) that corresponds to the correct answer | . | Loss function: two options: . | categrocial cross-entropy | sparse categorical cross-entropy | . | . ",
+    "url": "/zero2neuro/dev/docs/modules/networkbuilder/#prediction-problem-types",
+    
+    "relUrl": "/docs/modules/networkbuilder/#prediction-problem-types"
+  },"295": {
+    "doc": "Network Builder",
+    "title": "Network Architectures Types",
+    "content": "Different architecture types apply to different forms of model inputs and model outputs. Zero2Neuro includes schemata for a number of common network architecture types. Each architecture type supports regression and classification problems, depending on how it is configured. The key network types are: . | Fully-Connected Networks: . | The input is typically a continuous vector of some size | The output is also some scalar value or vector | . | Convolutional Neural Networks (CNNs): . | The input contains some form of spatial or temporal structure, including: . | A a squence of vectors (a 1-dimensional input) . | Example: the position and velocity of some object over time | Example: a sequence of words | . | A 2D grid of vectors (a 2-dimensional input) . | Example: a color image | . | A 3D grid of vectors (a 3-dimensional input) . | Example: a description of the atmosphere in terms of a vector at each 3D grid cell (e.g., the temperature, pressure, and speed of each voxel) | . | . | The output is some scalar value or vector | . | Recurrent Neural Networks (RNNs): . | The input contains some 1D spatial or temporal structure | The output can be either: . | A scalar value or vector | A 1D sequence of scalar values or vectors (often, there is one output vector for each input vector) | . | . | . ",
+    "url": "/zero2neuro/dev/docs/modules/networkbuilder/#network-architectures-types",
+    
+    "relUrl": "/docs/modules/networkbuilder/#network-architectures-types"
+  },"296": {
+    "doc": "Network Builder",
+    "title": "More Details",
+    "content": ". | Introduction to Neural Networks (Tutorial) | Network Schemata . | Fully-Connected Neural Network (Beginner) | Convolutional Neural Network (Intermediate) | Recurrent Neural Network (Intermediate) | . | Model-Embedded Preprocessing (Intermediate) . | Tokenization and Embedding | Input Batch Normalization | . | . ",
+    "url": "/zero2neuro/dev/docs/modules/networkbuilder/#more-details",
+    
+    "relUrl": "/docs/modules/networkbuilder/#more-details"
+  },"297": {
+    "doc": "Zero2Neuro Modules",
+    "title": "Zero2Neuro Modules",
+    "content": "Zero2Neuro consistis of three primary modules that work together to allow you to import your data (SuperDataset), create your ML model (Network Builder), and conduct training and evaluation of that model (Zero2Neuro Training and Evaluation Engine). Each module is configured with a set of command-line arguments that can conveniently partitioned into separate configuration text files. ",
+    "url": "/zero2neuro/dev/docs/modules/",
+    
+    "relUrl": "/docs/modules/"
+  },"298": {
+    "doc": "Zero2Neuro Modules",
+    "title": "Modules",
+    "content": ". | SuperDataSet . | Import one or more files containing data | Construct from these data: training, validation, and testing data sets | . | Network Builder . | Create a deep neural network that implements your model | Supported DNN types include: . | Fully-connected networks (FCNs) | Convolutional neural networks (CNNs) | Recurrent neural networks (RNNs), including simple RNNs, Long-Short-Term Memory networks (LSTMs), and Gated Recurrent Unit-based networks (GRUs) | . | . | Zero2Neuro Engine . | Use the training and validation data sets to train the model until specified criteria are met | (Weights and Biases support)[https://wandb.ai] for tracking and comparing models | Evaluation of the trained model against each of the training, validation, and testing data sets | Generation of reports for further analysis | . | Scikit-Learn Models: Building models using Scikit-Learn | . ",
+    "url": "/zero2neuro/dev/docs/modules/#modules",
+    
+    "relUrl": "/docs/modules/#modules"
+  },"299": {
+    "doc": "Zero2Neuro Modules",
+    "title": "Advanced Topics",
+    "content": ". | Advanced Experiments | . ",
+    "url": "/zero2neuro/dev/docs/modules/#advanced-topics",
+    
+    "relUrl": "/docs/modules/#advanced-topics"
+  },"300": {
+    "doc": "Getting Started",
+    "title": "Getting Started with Zero2Neuro",
+    "content": " ",
+    "url": "/zero2neuro/dev/docs/getting_started/#getting-started-with-zero2neuro",
+    
+    "relUrl": "/docs/getting_started/#getting-started-with-zero2neuro"
+  },"301": {
+    "doc": "Getting Started",
+    "title": "Existing Python/Zero2Neuro Environments (easy)",
+    "content": "We have multiple options for accessing pre-existing Python and Zero2Neuro environments . | Oklahoma researchers and students: OU Supercomputer | (many) US University researchers and students: Jupyter Lab | . ",
+    "url": "/zero2neuro/dev/docs/getting_started/#existing-pythonzero2neuro-environments-easy",
+    
+    "relUrl": "/docs/getting_started/#existing-pythonzero2neuro-environments-easy"
+  },"302": {
+    "doc": "Getting Started",
+    "title": "Setting up Your Own Environment (advanced)",
+    "content": "Python: . | General instructions: Setting up a Python Virtual Environment; see Using a requirements file | Requirements File for Zero2Neuro | . Zero2Neuro: . | Download and Configure Zero2Neuro | . ",
+    "url": "/zero2neuro/dev/docs/getting_started/#setting-up-your-own-environment-advanced",
+    
+    "relUrl": "/docs/getting_started/#setting-up-your-own-environment-advanced"
+  },"303": {
+    "doc": "Getting Started",
+    "title": "Getting Started",
+    "content": " ",
+    "url": "/zero2neuro/dev/docs/getting_started/",
+    
+    "relUrl": "/docs/getting_started/"
+  },"304": {
+    "doc": "Frequently Asked Questions",
+    "title": "Frequently Asked Questions",
+    "content": " ",
+    "url": "/zero2neuro/dev/docs/faq/",
+    
+    "relUrl": "/docs/faq/"
+  },"305": {
+    "doc": "Frequently Asked Questions",
+    "title": "Constructing Data Sets",
+    "content": ". | How do I split my one data file into 80% training, 10% validation, and 10% testing? | . The simple way to implement this is to: . | Split the data randomly into 10 folds | Use Holistic N-Fold Cross-Validation using the default training set size (N-2=8 folds) | . ",
+    "url": "/zero2neuro/dev/docs/faq/#constructing-data-sets",
+    
+    "relUrl": "/docs/faq/#constructing-data-sets"
   },"306": {
     "doc": "Zero2Neuro",
     "title": "Zero2Neuro",
