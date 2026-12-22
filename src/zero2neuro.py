@@ -19,7 +19,7 @@ from keras.utils import plot_model
 
 
 
-VERSION = "0.12.3"
+VERSION = "0.12.4"
 GITHUB = "https://github.com/Symbiotic-Computing-Laboratory/zero2neuro"
 AI2ES = "NSF AI Institute for Research on Trustworthy AI in Weather, Climate, and Coastal Oceanography"
 
@@ -366,7 +366,8 @@ def execute_exp(sds, model, args, fbase, epochs_start):
                                 validation_data=sds.validation,
                                 verbose=args.verbose>=3,
                                 callbacks=cbs,
-                                initial_epoch=epochs_start)
+                                initial_epoch=epochs_start,
+                                class_weight=args.loss_class_weight)
         else:
             # Numpy array format
             # Assemble the validation tuple
@@ -390,7 +391,8 @@ def execute_exp(sds, model, args, fbase, epochs_start):
                                 validation_data=validation,
                                 verbose=args.verbose>=3,
                                 callbacks=cbs,
-                                initial_epoch=epochs_start)
+                                initial_epoch=epochs_start,
+                                class_weight=args.loss_class_weight)
 
     #######
     # LOG RESULTS

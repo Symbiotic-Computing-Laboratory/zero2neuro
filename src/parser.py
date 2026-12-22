@@ -32,7 +32,7 @@ def create_parser(description='Zero2Neuro'):
 
     # TODO: change to list
     parser.add_argument('--loss', type=str, default='mse', help="Loss function name")
-    # TODO: add loss_weights for model.compile step
+    parser.add_argument('--loss_class_weight', nargs='+', type=float, default=None, help='Class weights for classifier loss functions')
 
     # TODO: change to list of lists
     parser.add_argument('--metrics', nargs='+', type=str, default=[], help="Metrics to compute")
@@ -56,8 +56,8 @@ def create_parser(description='Zero2Neuro'):
 
 
     # Dataset details
-    parser.add_argument('--dataset_directory', type=str, default=None, help='Data set location')
-    parser.add_argument('--dataset_indirect_directory', type=str, default=None, help='Indirect data set location (e.g., image location)')
+    parser.add_argument('--dataset_directory', '--data_set_directory', type=str, default=None, help='Data set location')
+    parser.add_argument('--dataset_indirect_directory', '--data_set_indirect_directory', type=str, default=None, help='Indirect data set location (e.g., image location)')
     parser.add_argument('--training_mode', type=str, default=None, help='EXPIRED')
 
     parser.add_argument('--data_format', type=str, default=None, help='Incoming format for the data (tabular, pickle, xarray, tf-dataset, plugin)')

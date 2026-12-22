@@ -2531,9 +2531,11 @@ class SuperDataSet:
 
 
     def load_tf_set(self):
-        # TODO: Add a path to the file names, check to make sure it exists.
+        # TODO: check to make sure it exists.
         tf_datasets = []
         for datafile in self.args.data_files:
+            if self.args.dataset_directory is not None:
+                datafile = os.path.join(self.args.dataset_directory, datafile)
             tf_datasets.append(tf.data.Dataset.load(datafile))
         
         return tf_datasets

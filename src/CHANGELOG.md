@@ -2,6 +2,9 @@
 
 Use inverse order
 
+## v0.12.4 2026-12-22
+* Added loss_class_weight for categorical loss functions
+
 ## v0.12.3 2026-12-17
 * Added built-in xarray data format (--data_format=xarray) with support for single files and file ranges (--xarray_sample_dim, --xarray_engine)
 * Added support for loading individual xarray/NetCDF files per example in tabular datasets (--data_inputs_file_type=xarray, --data_outputs_file_type=xarray)
