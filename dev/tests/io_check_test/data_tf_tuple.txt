@@ -1,0 +1,8 @@
+--data_representation=tf-dataset
+--data_format=tf-dataset
+--data_files
+tf_tuple0.ds
+tf_tuple1.ds
+tf_tuple2.ds
+--data_fold_split=identity
+--data_set_type=fixed

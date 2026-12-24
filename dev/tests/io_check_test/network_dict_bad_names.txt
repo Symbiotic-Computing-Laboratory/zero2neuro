@@ -1,0 +1,3 @@
+--network_type=plugin
+--plugin_list
+custom_network_builder, network_file=network_dict_bad_names.py

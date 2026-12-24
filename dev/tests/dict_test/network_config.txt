@@ -1,0 +1,4 @@
+--network_type=plugin
+--learning_rate=0.001
+--plugin_list
+custom_network_builder, network_file=network.py
