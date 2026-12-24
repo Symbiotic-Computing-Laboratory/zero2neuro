@@ -8,6 +8,8 @@ Top-level Deep Neural Network Engine
 import os
 import sys
 import socket
+import argparse
+from typing import Any, NoReturn
 
 from parser import *
 from dataset import *
@@ -23,7 +25,7 @@ VERSION = "0.12.4"
 GITHUB = "https://github.com/Symbiotic-Computing-Laboratory/zero2neuro"
 AI2ES = "NSF AI Institute for Research on Trustworthy AI in Weather, Climate, and Coastal Oceanography"
 
-def compatibility_checks(args):
+def compatibility_checks(args:argparse.Namespace)->None:
     """
     Validate arguments for backward compatibility and consistency
 
@@ -60,8 +62,8 @@ def compatibility_checks(args):
     if args.training_mode is not None:
         handle_error('training_mode is no longer supported', args.verbose)
 
-    if not args.data_representation in ['numpy', 'tf-dataset']:
-        handle_error("data_representation must be either numpy or tf-dataset", args.verbose)
+    if not args.data_representation in ['numpy', 'tf-dataset', 'dict']:
+        handle_error("data_representation must be one of numpy, tf-dataset, or dict", args.verbose)
 
     if not args.data_format in SuperDataSet.FORMATS:
         handle_error("--data_format must be one of %s"%(str(SuperDataSet.FORMATS)), args.verbose)
@@ -121,15 +123,614 @@ def compatibility_checks(args):
     #if (not args.early_stopping) and (args.early_stopping_monitor or args.early_stopping_patience):
     #handle_error("You must use the early_stopping argument if you specify either early_stopping_monitor or early_stopping_patience", args.verbose)
 
+    # Dict representation checks
+    if args.data_representation == 'dict':
+        compatibility_checks_dict(args)
+
     # Network-specific checks
     NetworkBuilder.compatibility_checks(args)
+
+def compatibility_checks_dict(args:argparse.Namespace)->None:
+    """
+    Argument checks specific to --data_representation=dict
+
+    The dict representation keeps each pickle file's dict of numpy arrays intact until
+    the model is called, so it is only available for pickle files, and it cannot be
+    combined with features that assume a single numpy input/output array.
+
+    Exits with an error (handle_error()) if a check fails.
+
+    :param args: Parsed arguments
+    :type args: argparse.Namespace
+
+    :return: None
+    :rtype: None
+    """
+    # Only pickle files hold a dict of numpy arrays
+    if args.data_format != 'pickle':
+        handle_error("--data_representation=dict requires --data_format=pickle", args.verbose)
+
+    # The input/output keys select what is given to the model
+    if args.data_inputs is None or args.data_outputs is None:
+        handle_error("--data_representation=dict requires both --data_inputs and --data_outputs (lists of dict keys)",
+                     args.verbose)
+
+    # Features that require single numpy input/output arrays
+    if args.network_type == 'sklearn':
+        handle_error("--data_representation=dict is not supported with --network_type=sklearn", args.verbose)
+
+    if args.tokenizer:
+        handle_error("--data_representation=dict is not supported with --tokenizer", args.verbose)
+
+    if args.data_columns_categorical_to_float_direct is not None:
+        handle_error("--data_representation=dict is not supported with --data_columns_categorical_to_float_direct",
+                     args.verbose)
+
+    # Keras does not support class weights with multiple outputs
+    if args.loss_class_weight is not None:
+        handle_error("--data_representation=dict is not supported with --loss_class_weight", args.verbose)
+
+    if args.data_save_folds:
+        handle_error("--data_representation=dict is not supported with --data_save_folds", args.verbose)
+
+    if args.report_training or args.report_validation or args.report_testing:
+        handle_error("--data_representation=dict does not support report_training/report_validation/report_testing",
+                     args.verbose)
+
+    # Preprocess plugins operate on numpy ins/outs only
+    for item in args.plugin_list:
+        # Plugin list items have the form "name-role, args": extract the role
+        role = item.split(',', 1)[0].strip().rsplit('-', 1)[-1]
+        if role == 'preprocess':
+            handle_error("--data_representation=dict is not supported with preprocess plugins (%s)"%item,
+                         args.verbose)
+
+def get_model_io_specs(model:keras.Model, outputs:bool=False)->dict[str, tuple]:
+    """
+    Get the names and shapes of a Keras model's inputs (or outputs)
+
+    If the model was constructed with a dict of inputs (outputs), then the dict keys
+    are the names.  Otherwise, the names are the input tensor names (output layer names),
+    in the model's input (output) order.
+
+    :param model: Keras model
+    :type model: keras.Model
+
+    :param outputs: False: describe the inputs; True: describe the outputs
+    :type outputs: bool
+
+    :return: Dict mapping each name to its shape tuple (first element is the batch dimension)
+    :rtype: dict
+    """
+    if outputs:
+        struct = getattr(model, '_outputs_struct', None)
+        tensors = model.outputs
+        names = list(model.output_names)
+    else:
+        struct = getattr(model, '_inputs_struct', None)
+        tensors = model.inputs
+        names = [t.name for t in tensors]
+
+    if isinstance(struct, dict):
+        # Dict-structured model: keys are the names
+        return {k: tuple(v.shape) for k, v in struct.items()}
+
+    # List-structured (or single) model: names in order
+    return {n: tuple(t.shape) for n, t in zip(names, tensors)}
+
+def check_io_names(data_keys:list[str], model_names:list[str], label:str, verbose:int)->None:
+    """
+    Check that the data keys exactly match the model's input (or output) names.
+    Used when the data are dicts (--data_representation=dict, or a tf-dataset with dict elements).
+
+    Exits with an error (handle_error()) that lists the differences if they do not match.
+
+    :param data_keys: Data dict keys (e.g., from --data_inputs or --data_outputs)
+    :type data_keys: list
+
+    :param model_names: Model input (or output) names
+    :type model_names: list
+
+    :param label: 'inputs' or 'outputs' (for error messages)
+    :type label: str
+
+    :param verbose: Verbosity level
+    :type verbose: int
+
+    :return: None
+    :rtype: None
+    """
+    # Differences in both directions
+    missing_in_model = set(data_keys) - set(model_names)
+    missing_in_data = set(model_names) - set(data_keys)
+
+    if missing_in_model or missing_in_data:
+        handle_error("Data %s do not match the model %s.\n"
+                     "  data %s: %s\n  model %s: %s\n"
+                     "  in data but not model: %s\n  in model but not data: %s"%(
+                         label, label, label, sorted(data_keys), label, sorted(model_names),
+                         sorted(missing_in_model), sorted(missing_in_data)),
+                     verbose)
+
+def data_io_shapes(data:Any, model_specs:dict[str, tuple], label:str, set_name:str, verbose:int)->dict[str, tuple]:
+    """
+    Get the per-example shapes of a data set's inputs (or outputs), keyed by the
+    matching model input (or output) name.
+
+    Also checks that the data can be matched to the model: dict keys must equal the
+    model names, a tuple/list must have one element per model input (output), and a
+    single array requires a model with exactly one input (output).  Exits with an
+    error (handle_error()) if not.
+
+    :param data: One of:
+        - dict of arrays/TensorSpecs (matched to the model by name)
+        - tuple/list of arrays/TensorSpecs (matched to the model by position)
+        - a single array/tensor/TensorSpec (the model must have exactly one input/output)
+
+       The first dimension is the example (or batch) dimension.
+    :type data: dict | tuple | list | np.ndarray | tf.Tensor | tf.TensorSpec
+
+    :param model_specs: Model names and shapes from get_model_io_specs()
+    :type model_specs: dict
+
+    :param label: 'inputs' or 'outputs' (for error messages)
+    :type label: str
+
+    :param set_name: 'training', 'validation', or 'testing' (for error messages)
+    :type set_name: str
+
+    :param verbose: Verbosity level
+    :type verbose: int
+
+    :return: Dict mapping each model name to the per-example data shape (no example dimension)
+    :rtype: dict
+    """
+    def shape(v:Any)->tuple:
+        '''
+        Per-example shape of an array, tensor, or TensorSpec.
+
+        :param v: Array, tensor, or TensorSpec (first dimension is examples/batch)
+        :type v: np.ndarray | tf.Tensor | tf.TensorSpec
+
+        :return: Shape without the example (batch) dimension
+        :rtype: tuple
+        '''
+        return tuple(v.shape[1:])
+
+    if isinstance(data, dict):
+        # Match by name
+        check_io_names(list(data.keys()), list(model_specs.keys()), label, verbose)
+        return {k: shape(v) for k, v in data.items()}
+
+    if isinstance(data, (tuple, list)):
+        # Match by position
+        if len(data) != len(model_specs):
+            handle_error("%s %s: data has %d elements, but the model has %d %s (%s)"%(
+                set_name, label, len(data), len(model_specs), label, list(model_specs.keys())), verbose)
+        return {k: shape(v) for k, v in zip(model_specs.keys(), data)}
+
+    # Single array: the model must have exactly one input (output)
+    if len(model_specs) != 1:
+        handle_error("%s %s: data is a single array, but the model has %d %s (%s)"%(
+            set_name, label, len(model_specs), label, list(model_specs.keys())), verbose)
+    return {next(iter(model_specs)): shape(data)}
+
+def io_shapes_compatible(data_shape:tuple, model_shape:tuple, outputs:bool)->bool:
+    """
+    Decide whether a per-example data shape is compatible with a per-example model shape.
+
+    Accepted:
+    - Same rank, and every dimension matches (None matches any size)
+    - A trailing dimension of size 1 on only one side (Keras adjusts the rank: (N,) vs (None, 1))
+    - Outputs only: class-index labels for a model with C class outputs
+      (data (...,) or (..., 1) vs model (..., C))
+
+    :param data_shape: Per-example data shape (no example dimension)
+    :type data_shape: tuple
+
+    :param model_shape: Per-example model shape (no batch dimension)
+    :type model_shape: tuple
+
+    :param outputs: True if comparing outputs (allows class-index labels)
+    :type outputs: bool
+
+    :return: True if the shapes are compatible
+    :rtype: bool
+    """
+    def match(d:tuple, m:tuple)->bool:
+        '''
+        Exact shape comparison: same rank, and each dimension equal
+        (None is a wildcard on either side).
+
+        :param d: Data shape
+        :type d: tuple
+
+        :param m: Model shape
+        :type m: tuple
+
+        :return: True if the shapes match
+        :rtype: bool
+        '''
+        return len(d) == len(m) and all((a is None) or (b is None) or (a == b) for a, b in zip(d, m))
+
+    # Exact match
+    if match(data_shape, model_shape):
+        return True
+
+    # Trailing singleton dimension on one side
+    if len(model_shape) > 0 and model_shape[-1] == 1 and match(data_shape, model_shape[:-1]):
+        return True
+    if len(data_shape) > 0 and data_shape[-1] == 1 and match(data_shape[:-1], model_shape):
+        return True
+
+    # Sparse (class index) labels: the model's last dimension is the number of classes
+    if outputs and len(model_shape) > 0:
+        if match(data_shape, model_shape[:-1]):
+            return True
+        if len(data_shape) > 0 and data_shape[-1] == 1 and match(data_shape[:-1], model_shape[:-1]):
+            return True
+
+    return False
+
+def check_io_shapes(data_shapes:dict[str, tuple], model_specs:dict[str, tuple], label:str, set_name:str, verbose:int)->None:
+    """
+    Check that the per-example data shapes are compatible with the model's input (or output) shapes
+    (see io_shapes_compatible()).
+
+    Exits with an error (handle_error()) at the first incompatible shape.
+
+    :param data_shapes: Per-example data shapes, keyed by model name, from data_io_shapes()
+    :type data_shapes: dict
+
+    :param model_specs: Model names and shapes from get_model_io_specs() (first dimension is batch)
+    :type model_specs: dict
+
+    :param label: 'inputs' or 'outputs' (for error messages)
+    :type label: str
+
+    :param set_name: 'training', 'validation', or 'testing' (for error messages)
+    :type set_name: str
+
+    :param verbose: Verbosity level
+    :type verbose: int
+
+    :return: None
+    :rtype: None
+    """
+    for k, data_shape in data_shapes.items():
+        # Drop the model's batch dimension
+        model_shape = tuple(model_specs[k][1:])
+
+        if not io_shapes_compatible(data_shape, model_shape, outputs=(label == 'outputs')):
+            handle_error("Data/model mismatch: %s %s '%s' has example shape %s, but the model expects %s"%(
+                set_name, label, k, str(data_shape), str(model_shape)), verbose)
+
+def get_data_set_xy(sds:SuperDataSet, which:str, args:argparse.Namespace)->tuple[Any, Any]:
+    """
+    Get the inputs and outputs of one data set, in a form that data_io_shapes() accepts.
+
+    :param sds: Dataset object
+    :type sds: dataset.SuperDataSet
+
+    :param which: Data set: 'training', 'validation', or 'testing'
+    :type which: str
+
+    :param args: Parsed arguments
+    :type args: argparse.Namespace
+
+    :return: Tuple (x, y) of inputs and outputs; either may be None (e.g., no such data set).
+        - numpy: numpy arrays
+        - dict: dicts of numpy arrays (selected keys only)
+        - tf-dataset: TensorSpecs (or dicts/tuples of TensorSpecs) from the dataset's element_spec
+    :rtype: tuple
+    """
+    if args.data_representation == 'dict':
+        # Only the keys selected by --data_inputs/--data_outputs
+        x, y, _ = sds.get_xyw(which)
+        return x, y
+
+    if args.data_representation == 'tf-dataset':
+        ds = getattr(sds, which)
+        if ds is None:
+            return None, None
+        spec = ds.element_spec
+        if isinstance(spec, tuple):
+            # (ins, outs) or (ins, outs, weights)
+            return spec[0], (spec[1] if len(spec) > 1 else None)
+        # Inputs only
+        return spec, None
+
+    # numpy
+    return getattr(sds, 'ins_' + which), getattr(sds, 'outs_' + which)
+
+def check_model_data_compatibility(sds:SuperDataSet, model:keras.Model, args:argparse.Namespace)->None:
+    """
+    Check that the data match the model's inputs and outputs, for each of the
+    training, validation, and testing data sets:
+    - Dict data: the keys must exactly match the model input/output names
+    - Tuple data: the number of elements must match the number of model inputs/outputs
+    - Single array: the model must have exactly one input/output
+    - Per-example shapes must be compatible (see io_shapes_compatible())
+
+    Works for --data_representation numpy, tf-dataset, and dict.  Exits with an error
+    (handle_error()) if a check fails.  The check is skipped if the model's inputs and
+    outputs cannot be determined (e.g., a subclassed model that has not been built).
+
+    :param sds: Dataset object
+    :type sds: dataset.SuperDataSet
+
+    :param model: Keras model
+    :type model: keras.Model
+
+    :param args: Parsed arguments
+    :type args: argparse.Namespace
+
+    :return: None
+    :rtype: None
+    """
+    try:
+        input_specs = get_model_io_specs(model, outputs=False)
+        output_specs = get_model_io_specs(model, outputs=True)
+    except (AttributeError, ValueError) as e:
+        # E.g., a subclassed model that has not been built yet
+        print_debug("Skipping data/model compatibility check (%s)"%str(e), 1, args.debug)
+        return
+
+    print_debug("Model inputs: %s"%str(input_specs), 2, args.debug)
+    print_debug("Model outputs: %s"%str(output_specs), 2, args.debug)
+
+    for set_name in ['training', 'validation', 'testing']:
+        x, y = get_data_set_xy(sds, set_name, args)
+
+        # Inputs.  String inputs feed the text vectorization layer: their shapes are not comparable
+        if (x is not None) and (not args.tokenizer):
+            shapes = data_io_shapes(x, input_specs, 'inputs', set_name, args.verbose)
+            check_io_shapes(shapes, input_specs, 'inputs', set_name, args.verbose)
+
+        # Outputs
+        if y is not None:
+            shapes = data_io_shapes(y, output_specs, 'outputs', set_name, args.verbose)
+            check_io_shapes(shapes, output_specs, 'outputs', set_name, args.verbose)
+
+def split_tf_element(element:Any)->tuple[Any, Any]:
+    """
+    Split one tf-dataset element (or batch) into (features, labels).
+
+    Elements are (ins,), (ins, outs), (ins, outs, weights), or just ins.
+    ins and outs may each be a tensor, a tuple/list of tensors, or a dict of tensors.
+
+    :param element: A dataset element (or batch of elements)
+    :type element: tuple | dict | tf.Tensor
+
+    :return: Tuple (features, labels); labels is None if the element has no outputs
+    :rtype: tuple
+    """
+    if isinstance(element, tuple):
+        # First item is the inputs; second (if present) is the outputs; any weights are ignored
+        return element[0], (element[1] if len(element) > 1 else None)
+
+    # Not a tuple: inputs only
+    return element, None
+
+def concatenate_batches(batches:list)->Any:
+    """
+    Concatenate a list of same-structured batches along axis 0, leaf by leaf.
+
+    :param batches: List of numpy arrays, or of tuples/lists/dicts of numpy arrays
+       (all with the same structure)
+    :type batches: list
+
+    :return: One structure of the same form as each batch, in which each leaf is the
+       concatenation of the corresponding leaves; None if batches is empty
+    :rtype: np.ndarray | tuple | list | dict | None
+    """
+    if len(batches) == 0:
+        return None
+
+    # Pair up the corresponding leaves of all batches and concatenate each set
+    return tf.nest.map_structure(lambda *xs: np.concatenate(xs, axis=0), *batches)
+
+def collect_tf_dataset(ds:tf.data.Dataset, model:keras.Model, log_ins:bool, log_outs:bool, log_preds:bool)->dict[str, Any]:
+    """
+    Make a single pass over a batched tf-dataset, collecting the inputs, outputs,
+    and model predictions as numpy arrays.
+
+    A single pass keeps the inputs, outputs, and predictions aligned, even when the
+    dataset is reshuffled on every iteration.
+
+    Inputs, outputs, and predictions keep their structure: a single array, a tuple/list
+    of arrays, or a dict of arrays (matching the dataset elements and the model outputs).
+
+    :param ds: Batched (and finite) dataset
+    :type ds: tf.data.Dataset
+
+    :param model: Keras model
+    :type model: keras.Model
+
+    :param log_ins: Collect the inputs
+    :type log_ins: bool
+
+    :param log_outs: Collect the outputs
+    :type log_outs: bool
+
+    :param log_preds: Collect the model predictions
+    :type log_preds: bool
+
+    :return: Dict with keys 'ins', 'outs', and/or 'preds' (only those requested).
+       'outs' is None if the dataset has no outputs.
+    :rtype: dict
+    """
+    # Convert every leaf of a (possibly nested) structure of tensors to numpy
+    to_numpy = lambda struct: tf.nest.map_structure(lambda t: np.asarray(t), struct)
+
+    # Accumulated batches
+    ins = []
+    outs = []
+    preds = []
+
+    for element in ds:
+        features, labels = split_tf_element(element)
+
+        # Only accumulate what will be used
+        if log_ins:
+            ins.append(to_numpy(features))
+        if log_outs and (labels is not None):
+            outs.append(to_numpy(labels))
+        if log_preds:
+            preds.append(to_numpy(model.predict_on_batch(features)))
+
+    # Join the batches together
+    ret = {}
+    if log_ins:
+        ret['ins'] = concatenate_batches(ins)
+    if log_outs:
+        ret['outs'] = concatenate_batches(outs)
+    if log_preds:
+        ret['preds'] = concatenate_batches(preds)
+    return ret
+
+def log_tf_dataset(results:dict[str, Any], set_name:str, ds:tf.data.Dataset, model:keras.Model, log_ins:bool, log_outs:bool, log_preds:bool)->None:
+    """
+    Add a tf-dataset's inputs/outputs/predictions to the results dict
+    (keys ins_<set_name>, outs_<set_name>, predict_<set_name>, tags_<set_name>).
+
+    tf-datasets do not carry example tags, so tags_<set_name> is always None.
+
+    :param results: Results dict (modified in place)
+    :type results: dict
+
+    :param set_name: 'training', 'validation', or 'testing'
+    :type set_name: str
+
+    :param ds: Batched (and finite) dataset
+    :type ds: tf.data.Dataset
+
+    :param model: Keras model
+    :type model: keras.Model
+
+    :param log_ins: Log the inputs
+    :type log_ins: bool
+
+    :param log_outs: Log the outputs
+    :type log_outs: bool
+
+    :param log_preds: Log the predictions
+    :type log_preds: bool
+
+    :return: None
+    :rtype: None
+    """
+    r = collect_tf_dataset(ds, model, log_ins, log_outs, log_preds)
+
+    # Only add what was requested
+    if log_ins:
+        results['ins_' + set_name] = r['ins']
+    if log_outs:
+        results['outs_' + set_name] = r['outs']
+    if log_preds:
+        results['predict_' + set_name] = r['preds']
+    results['tags_' + set_name] = None
+
+def check_xlsx_report_compatibility(sds:SuperDataSet, model:keras.Model, args:argparse.Namespace)->None:
+    """
+    The xlsx training/validation/testing reports put one row per example and one column
+    per input/output/prediction value.  This requires a model with a single input and a
+    single output, data that are single arrays (not dicts or tuples), and at most one
+    feature dimension per example.  Exit with an error (handle_error()) if this does not hold.
+
+    Does nothing unless --report and at least one of --report_training/--report_validation/
+    --report_testing are set.  Called before training, so that a long run does not fail at the end.
+
+    :param sds: Dataset object
+    :type sds: dataset.SuperDataSet
+
+    :param model: Keras model
+    :type model: keras.Model
+
+    :param args: Parsed arguments
+    :type args: argparse.Namespace
+
+    :return: None
+    :rtype: None
+    """
+    # (set name, report this set?, include its inputs?)
+    reports = [(set_name, getattr(args, 'report_' + set_name), getattr(args, 'report_%s_ins'%set_name))
+               for set_name in ['training', 'validation', 'testing']]
+
+    # Nothing to check if no data set reports are requested
+    if not (args.report and any(r for _, r, _ in reports)):
+        return
+
+    def report_error(msg:str)->NoReturn:
+        '''
+        Exit with an error message, with a common prefix for all of the xlsx report errors.
+
+        :param msg: The reason that the report cannot be produced
+        :type msg: str
+
+        :return: Does not return (handle_error() exits)
+        :rtype: None
+        '''
+        handle_error("xlsx reports (--report_training/--report_validation/--report_testing) require "
+                     "a single input and a single output: " + msg, args.verbose)
+
+    # Model structure
+    if len(model.inputs) != 1 or len(model.outputs) != 1:
+        report_error("the model has %d inputs and %d outputs"%(len(model.inputs), len(model.outputs)))
+
+    # Data structure for each reported data set
+    for set_name, report, report_ins in reports:
+        if not report:
+            continue
+        x, y = get_data_set_xy(sds, set_name, args)
+
+        # Inputs only matter if they are included in the report; outputs always are
+        for label, data, needed in [('inputs', x, report_ins), ('outputs', y, True)]:
+            if (data is None) or (not needed):
+                continue
+
+            # Must be a single array...
+            if isinstance(data, (dict, tuple, list)):
+                report_error("the %s %s are a %s"%(set_name, label, type(data).__name__))
+
+            # ... with at most one feature dimension (one row per example)
+            if len(data.shape) > 2:
+                report_error("the %s %s have more than one feature dimension per example (shape %s)"%(
+                    set_name, label, str(tuple(data.shape))))
+
+def evaluate_to_dict(ev:dict|list|tuple|float, prefix:str, eval_list:list[str])->dict[str, Any]:
+    """
+    Convert the return value of model.evaluate() into a dict of named results
+
+    :param ev: Value returned by model.evaluate(): a dict (return_dict=True), a list of
+       values (loss followed by the metrics), or a scalar (loss only)
+    :type ev: dict | list | tuple | float
+
+    :param prefix: Prefix for each name (e.g., 'training_')
+    :type prefix: str
+
+    :param eval_list: Names for the values of a list-valued ev (e.g., ['loss', 'mae'])
+    :type eval_list: list
+
+    :return: Dict mapping prefixed names to values (e.g., {'training_loss': 0.1})
+    :rtype: dict
+    """
+    if isinstance(ev, dict):
+        # Already named (e.g., per-output losses/metrics for multi-output models)
+        return {prefix + k: v for k, v in ev.items()}
+    elif isinstance(ev, (tuple, list)):
+        # List of loss/metrics: names come from eval_list
+        return dict(zip([prefix + s for s in eval_list], ev))
+    else:
+        # Assume scalar
+        return {prefix + 'loss': ev}
 
     
 class AtomicModelCheckpoint(keras.callbacks.ModelCheckpoint):
     '''
     Model Checkpointing with atomic file save; keeps only the most recent checkpoint.
     '''
-    def __init__(self, *args, nepochs:int=1, **kwargs):
+    def __init__(self, *args:Any, nepochs:int=1, **kwargs:Any)->None:
         '''
         :param nepochs: Number of epochs between saving steps
         '''
@@ -137,7 +738,7 @@ class AtomicModelCheckpoint(keras.callbacks.ModelCheckpoint):
         self._last_checkpoint_path = None
         self.nepochs = nepochs
 
-    def on_epoch_end(self, epoch, logs=None):
+    def on_epoch_end(self, epoch:int, logs:dict|None=None)->None:
         '''
         Called at end of epoch.  Only do the job of the callback (saving)
         every nepochs epochs
@@ -146,7 +747,7 @@ class AtomicModelCheckpoint(keras.callbacks.ModelCheckpoint):
             super().on_epoch_end(epoch, logs)
 
 
-    def _save_model(self, epoch, batch, logs):
+    def _save_model(self, epoch:int, batch:int|None, logs:dict|None)->None:
         # Resolve format specifiers (e.g. {epoch:03d}) to get the actual path
         new_path = self._get_file_path(epoch, batch, logs)
         tmp_path = new_path.replace(".keras", "_tmp.keras")
@@ -173,7 +774,7 @@ class AtomicModelCheckpoint(keras.callbacks.ModelCheckpoint):
             # Remember the current path
             self._last_checkpoint_path = new_path
 
-def args2wandb_name(args)->str:
+def args2wandb_name(args:argparse.Namespace)->str:
     """
     Generate a W&B run name from arguments. 
 
@@ -196,7 +797,7 @@ def args2wandb_name(args)->str:
     return output_name
 
 
-def args2fbase(args):
+def args2fbase(args:argparse.Namespace)->str:
     """
     Generate a output file path for the experiment results.
 
@@ -242,7 +843,7 @@ def args2fbase(args):
     return outstr
 
     
-def execute_exp(sds, model, args, fbase, epochs_start):
+def execute_exp(sds:SuperDataSet, model:keras.Model, args:argparse.Namespace, fbase:str, epochs_start:int)->None:
     """
     Execute the full training, evaluation, and reporting experiment cycle.
 
@@ -368,6 +969,27 @@ def execute_exp(sds, model, args, fbase, epochs_start):
                                 callbacks=cbs,
                                 initial_epoch=epochs_start,
                                 class_weight=args.loss_class_weight)
+        elif args.data_representation == 'dict':
+            # Dict format: select the input/output keys right before fitting
+            x, y, w = sds.get_xyw('training')
+            x_val, y_val, w_val = sds.get_xyw('validation')
+            if x_val is None:
+                validation = None
+            elif w_val is None:
+                validation = (x_val, y_val)
+            else:
+                validation = (x_val, y_val, w_val)
+
+            history = model.fit(x,
+                                y,
+                                sample_weight=w,
+                                steps_per_epoch=args.data_steps_per_epoch,
+                                epochs=args.epochs,
+                                batch_size=args.data_batch,
+                                validation_data=validation,
+                                verbose=args.verbose>=3,
+                                callbacks=cbs,
+                                initial_epoch=epochs_start)
         else:
             # Numpy array format
             # Assemble the validation tuple
@@ -413,6 +1035,10 @@ def execute_exp(sds, model, args, fbase, epochs_start):
         ev = model.evaluate(sds.training_pre_repeat,
                             #steps=args.data_steps_per_epoch,
                             )
+    elif args.data_representation == 'dict':
+        # Multiple outputs produce per-output losses/metrics: keep their names
+        x, y, _ = sds.get_xyw('training')
+        ev = model.evaluate(x, y, batch_size=args.data_batch, return_dict=True)
     else:
         ev = model.evaluate(sds.ins_training,
                             sds.outs_training,
@@ -421,12 +1047,7 @@ def execute_exp(sds, model, args, fbase, epochs_start):
                             )
 
     # Create dictionaries that match name with value from ev
-    if isinstance(ev, (tuple, list)):
-        # List of loss/metrics
-        d = dict(zip(['training_'+s for s in eval_list], ev))
-    else:
-        # Assume scalar
-        d = {'training_loss': ev}
+    d = evaluate_to_dict(ev, 'training_', eval_list)
     
     results.update(d)
 
@@ -474,33 +1095,22 @@ def execute_exp(sds, model, args, fbase, epochs_start):
             if args.log_training_set or args.log_training_set_preds:
                 results['predict_training'] = model.predict(sds.ins_training)
             results['tags_training'] = sds.tags_training
-        elif args.data_representation == 'tf-dataset':
-            # Single pass over the dataset, capturing ins and outs together
-            ins = []
-            outs = []
-            preds = []
-
-            # Loop over batches and accumulate the ins, outs, preds, (optional weights)
-            for features, label, *rest in sds.training_pre_repeat:
-                # Inputs
-                # Only accumulate inputs if they are going to be used
-                if args.log_training_set or args.log_training_set_ins:
-                    ins.append(features.numpy())
-                # Outputs
-                if args.log_training_set or args.log_training_set_outs:
-                    outs.append(label.numpy())
-                # Predictions
-                if args.log_training_set or args.log_training_set_preds:
-                    preds.append(model.predict(features))
-
-            # Now actually add the ins/outs/preds to the results structure
+        elif args.data_representation == 'dict':
+            # Inputs, outputs, and predictions are dicts of numpy arrays
+            x, y, _ = sds.get_xyw('training')
             if args.log_training_set or args.log_training_set_ins:
-                results['ins_training'] = np.concatenate(ins, axis=0)
+                results['ins_training'] = x
             if args.log_training_set or args.log_training_set_outs:
-                results['outs_training'] = np.concatenate(outs, axis=0)
+                results['outs_training'] = y
             if args.log_training_set or args.log_training_set_preds:
-                results['predict_training'] = np.concatenate(preds, axis=0)
-            results['tags_training'] = None
+                results['predict_training'] = model.predict(x, batch_size=args.data_batch)
+            results['tags_training'] = sds.tags_training
+        elif args.data_representation == 'tf-dataset':
+            # Single pass over the dataset: ins/outs/preds may be single arrays, tuples, or dicts
+            log_tf_dataset(results, 'training', sds.training_pre_repeat, model,
+                           log_ins=args.log_training_set or args.log_training_set_ins,
+                           log_outs=args.log_training_set or args.log_training_set_outs,
+                           log_preds=args.log_training_set or args.log_training_set_preds)
 
     
     ######
@@ -509,15 +1119,13 @@ def execute_exp(sds, model, args, fbase, epochs_start):
     if (sds.ins_validation is not None) or (sds.validation is not None):
         if args.data_representation == 'tf-dataset':
             ev = model.evaluate(sds.validation)
+        elif args.data_representation == 'dict':
+            x, y, _ = sds.get_xyw('validation')
+            ev = model.evaluate(x, y, batch_size=args.data_batch, return_dict=True)
         else:
             ev = model.evaluate(sds.ins_validation,
                                 sds.outs_validation)
-        if isinstance(ev, (tuple, list)):
-            # List of loss/metrics
-            d = dict(zip(['validation_'+s for s in eval_list], ev))
-        else:
-            # Assume scalar
-            d = {'validation_loss': ev}
+        d = evaluate_to_dict(ev, 'validation_', eval_list)
 
         results.update(d)
 
@@ -541,34 +1149,22 @@ def execute_exp(sds, model, args, fbase, epochs_start):
                     results['predict_validation'] = model.predict(sds.ins_validation)
                 results['tags_validation'] = sds.tags_validation
 
-            elif args.data_representation == 'tf-dataset':
-                # Single pass over the dataset, capturing ins and outs together
-                ins = []
-                outs = []
-                preds = []
-
-                # Loop over batches and accumulate the ins, outs, preds, (optional weights)
-                for features, label, *rest in sds.validation:
-                    # Inputs
-                    # Only accumulate inputs if they are going to be used
-                    if args.log_validation_set or args.log_validation_set_ins:
-                        ins.append(features.numpy())
-                    # Outputs
-                    if args.log_validation_set or args.log_validation_set_outs:
-                        outs.append(label.numpy())
-                    # Predictions
-                    if args.log_validation_set or args.log_validation_set_preds:
-                        preds.append(model.predict(features))
-
-                # Now actually add the ins/outs/preds to the results structure
+            elif args.data_representation == 'dict':
+                x, y, _ = sds.get_xyw('validation')
                 if args.log_validation_set or args.log_validation_set_ins:
-                    results['ins_validation'] = np.concatenate(ins, axis=0)
+                    results['ins_validation'] = x
                 if args.log_validation_set or args.log_validation_set_outs:
-                    results['outs_validation'] = np.concatenate(outs, axis=0)
+                    results['outs_validation'] = y
                 if args.log_validation_set or args.log_validation_set_preds:
-                    results['predict_validation'] = np.concatenate(preds, axis=0)
-                    
-                results['tags_validation'] = None
+                    results['predict_validation'] = model.predict(x, batch_size=args.data_batch)
+                results['tags_validation'] = sds.tags_validation
+
+            elif args.data_representation == 'tf-dataset':
+                # Single pass over the dataset: ins/outs/preds may be single arrays, tuples, or dicts
+                log_tf_dataset(results, 'validation', sds.validation, model,
+                               log_ins=args.log_validation_set or args.log_validation_set_ins,
+                               log_outs=args.log_validation_set or args.log_validation_set_outs,
+                               log_preds=args.log_validation_set or args.log_validation_set_preds)
                 
                 # TODO: it seems inefficient to use map multiple times
                 # TODO: take the same approach as with the training set
@@ -596,16 +1192,14 @@ def execute_exp(sds, model, args, fbase, epochs_start):
     if (sds.ins_testing is not None) or (sds.testing is not None):
         if args.data_representation == 'tf-dataset':
             ev = model.evaluate(sds.testing)
+        elif args.data_representation == 'dict':
+            x, y, _ = sds.get_xyw('testing')
+            ev = model.evaluate(x, y, batch_size=args.data_batch, return_dict=True)
         else:
             ev = model.evaluate(sds.ins_testing,
                                 sds.outs_testing)
 
-        if isinstance(ev, (tuple, list)):
-            # List of loss/metrics
-            d = dict(zip(['testing_'+s for s in eval_list], ev))
-        else:
-            # Assume scalar
-            d = {'testing_loss': ev}
+        d = evaluate_to_dict(ev, 'testing_', eval_list)
     
         results.update(d)
 
@@ -623,35 +1217,20 @@ def execute_exp(sds, model, args, fbase, epochs_start):
                 results['outs_testing'] = sds.outs_testing
                 results['predict_testing'] = model.predict(sds.ins_testing)
                 results['tags_testing'] = sds.tags_testing
+
+            elif args.data_representation == 'dict':
+                x, y, _ = sds.get_xyw('testing')
+                results['ins_testing'] = x
+                results['outs_testing'] = y
+                results['predict_testing'] = model.predict(x, batch_size=args.data_batch)
+                results['tags_testing'] = sds.tags_testing
                 
             elif args.data_representation == 'tf-dataset':
-                # Single pass over the dataset, capturing ins and outs together
-                ins = []
-                outs = []
-                preds = []
-
-                # Loop over batches and accumulate the ins, outs, preds, (optional weights)
-                for features, label, *rest in sds.testing:
-                    # Inputs
-                    # Only accumulate inputs if they are going to be used
-                    if args.log_testing_set or args.log_testing_set_ins:
-                        ins.append(features.numpy())
-                    # Outputs
-                    if args.log_testing_set or args.log_testing_set_outs:
-                        outs.append(label.numpy())
-                    # Predictions
-                    if args.log_testing_set or args.log_testing_set_preds:
-                        preds.append(model.predict(features))
-
-                # Now actually add the ins/outs/preds to the results structure
-                if args.log_testing_set or args.log_testing_set_ins:
-                    results['ins_testing'] = np.concatenate(ins, axis=0)
-                if args.log_testing_set or args.log_testing_set_outs:
-                    results['outs_testing'] = np.concatenate(outs, axis=0)
-                if args.log_testing_set or args.log_testing_set_preds:
-                    results['predict_testing'] = np.concatenate(preds, axis=0)
-                    
-                results['tags_testing'] = None
+                # Single pass over the dataset: ins/outs/preds may be single arrays, tuples, or dicts
+                log_tf_dataset(results, 'testing', sds.testing, model,
+                               log_ins=args.log_testing_set or args.log_testing_set_ins,
+                               log_outs=args.log_testing_set or args.log_testing_set_outs,
+                               log_preds=args.log_testing_set or args.log_testing_set_preds)
 
 #                ins = sds.testing.map(lambda x, y: x)
 #                ins = [features.numpy() for features in ins]
@@ -754,7 +1333,7 @@ def execute_exp(sds, model, args, fbase, epochs_start):
     if args.save_model:
         model.save("%s_model.keras"%(fbase))
 
-def xlsx_args_list(args):
+def xlsx_args_list(args:argparse.Namespace)->tuple[pd.DataFrame, pd.DataFrame]:
     '''
     Convert parsed arguments into two pandas DataFrames:
 
@@ -806,7 +1385,7 @@ def xlsx_args_list(args):
     
     return(df_key_args, df_args)
 
-def xlsx_performance_report(merged_metrics):
+def xlsx_performance_report(merged_metrics:dict[str, Any])->pd.DataFrame:
     '''
     Convert performance metrics into pandas DataFrame
 
@@ -828,17 +1407,15 @@ def xlsx_performance_report(merged_metrics):
 
     return(df_performance_rep)
 
-def xlsx_training_report(sds, model, args):
+def xlsx_set_report(sds:SuperDataSet, model:keras.Model, args:argparse.Namespace, set_name:str, include_ins:bool)->pd.DataFrame:
     '''
-    Create a pandas DataFrame containing training set predictions and labels.
+    Create a pandas DataFrame containing one data set's predictions and labels
+    (and optionally its inputs).  One row per example.
 
-    Generates a report of model performance on the training set. Includes
-    model predictions, true outputs, and optionally the input features depending on
-    configuration.
+    Supports the numpy and tf-dataset representations.  Requires a single model input
+    and output (see check_xlsx_report_compatibility()).
 
-    Function supports both NumPy and TF datasets.
-
-    :param sd: Dataset container for training/validation/testing sets
+    :param sds: Dataset container for training/validation/testing sets
     :type sds: dataset.SuperDataset
 
     :param model: Trained keras model
@@ -847,189 +1424,137 @@ def xlsx_training_report(sds, model, args):
     :param args: Parsed arguments
     :type args: argparse.Namespace
 
-    :return: DataFrame containing training predictions, labels, and optionally inputs
+    :param set_name: Data set: 'training', 'validation', or 'testing'
+    :type set_name: str
+
+    :param include_ins: Include the inputs in the report
+    :type include_ins: bool
+
+    :return: DataFrame with the inputs (optional), outputs, and predictions as columns
     :rtype: pandas.DataFrame
     '''
-    
-    predict_columns = []
-    
-    # Get the outs/labels for either the numpy data or tf-dataset data.
     if args.data_representation == 'numpy':
-        outs = sds.outs_training
-        predictions = model.predict(sds.ins_training)
-    elif args.data_format == 'tf-dataset':
-        # Makes a tf dataset with only the labels
-        outs = sds.training.map(lambda x, y: y)
-        # Grabs each label and converts it to numpy
-        outs = [label.numpy() for label in outs]
-        outs = np.concatenate(outs, axis=0)
+        # Arrays are already in memory
+        ins = getattr(sds, 'ins_' + set_name)
+        outs = getattr(sds, 'outs_' + set_name)
+        predictions = model.predict(ins)
 
-        # Make a prediction dataset by removing the labels and grab predictions
-        training_prediction_set = sds.training.map(lambda x, y: x)
-        predictions = model.predict(training_prediction_set)
+    elif args.data_representation == 'tf-dataset':
+        # Single pass, so that the rows stay aligned even if the dataset is shuffled.
+        #  For training, use the un-repeated dataset so that the pass ends
+        ds = sds.training_pre_repeat if set_name == 'training' else getattr(sds, set_name)
+        r = collect_tf_dataset(ds, model, log_ins=include_ins, log_outs=True, log_preds=True)
+        ins = r.get('ins')
+        outs = r['outs']
+        predictions = r['preds']
 
-    for i in range(predictions.shape[1]):
-        predict_columns.append('Prediction_%i' % i)
-         
-    df_outs = pd.DataFrame(outs, columns=args.data_outputs)
+    else:
+        handle_error("xlsx reports are not supported for --data_representation=%s"%args.data_representation,
+                     args.verbose)
+
+    # One column per prediction value
+    if predictions.ndim == 1:
+        predictions = predictions[:, np.newaxis]
+    predict_columns = ['Prediction_%i' % i for i in range(predictions.shape[1])]
+
+    # Outputs and predictions
+    df_outs = pd.DataFrame(outs, columns=xlsx_column_names(outs, args.data_outputs, 'Output'))
     df_predict = pd.DataFrame(predictions, columns=predict_columns)
-    
+
     # Combine the dataframes into one.
     df_combined = pd.concat([df_outs, df_predict], axis=1)
 
-    # Get the input data for either numpy or tf-dataset.
-    if args.report_training_ins:
-        if args.data_representation == 'numpy':
-            ins = sds.ins_training
-
-        elif args.data_format == 'tf-dataset':
-            ins = sds.training.map(lambda x, y: x)
-            ins = [features.numpy() for features in ins]
-            ins = np.concatenate(ins, axis=0)
-
+    if include_ins:
         # Make an input dataframe and combine it with the outs and predictions dataframe.
-        df_ins = pd.DataFrame(ins, columns=args.data_inputs)
+        df_ins = pd.DataFrame(ins, columns=xlsx_column_names(ins, args.data_inputs, 'Input'))
         df_combined = pd.concat([df_ins, df_combined], axis=1)
-        
 
     return(df_combined)
-    
-def xlsx_validation_report(sds, model, args):
+
+def xlsx_column_names(data:np.ndarray, names:list, prefix:str)->list:
     '''
-    Create a pandas DataFrame containing validation set predictions and labels.
+    Column names for an xlsx report table.
 
-    Generates a report of model performance on the training set. Includes
-    model predictions, true outputs, and optionally the input features depending on
-    configuration.
+    The preferred names (e.g., --data_inputs) are used only if there is exactly one per
+    column.  Otherwise (e.g., a pickle key that holds several columns), generic names
+    are used: <prefix>_0, <prefix>_1, ...
 
-    Function supports both NumPy and TF datasets.
+    :param data: (N,) or (N, K) array
+    :type data: np.ndarray
 
-    :param sd: Dataset container for training/validation/testing sets
+    :param names: Preferred names (None if there are none)
+    :type names: list
+
+    :param prefix: Prefix for generic names (e.g., 'Input' -> Input_0, Input_1, ...)
+    :type prefix: str
+
+    :return: One column name per column of data
+    :rtype: list
+    '''
+    # A 1D array is a single column
+    n_columns = 1 if data.ndim == 1 else data.shape[1]
+
+    if names is not None and len(names) == n_columns:
+        return names
+
+    return ['%s_%d'%(prefix, i) for i in range(n_columns)]
+
+def xlsx_training_report(sds:SuperDataSet, model:keras.Model, args:argparse.Namespace)->pd.DataFrame:
+    '''
+    Training set report: see xlsx_set_report()
+
+    :param sds: Dataset container for training/validation/testing sets
     :type sds: dataset.SuperDataset
 
     :param model: Trained keras model
     :type model: keras.Model
 
-    :param args: Parsed arguments
+    :param args: Parsed arguments (args.report_training_ins: include the inputs)
     :type args: argparse.Namespace
 
-    :return: DataFrame containing validation predictions, labels, and optionally inputs
+    :return: DataFrame with the training inputs (optional), outputs, and predictions
     :rtype: pandas.DataFrame
     '''
-    
-    predict_columns = []
-    
-    # Get the outs/labels for either the numpy data or tf-dataset data.
-    if args.data_representation == 'numpy':
-        outs = sds.outs_validation
-        predictions = model.predict(sds.ins_validation)
-    elif args.data_format == 'tf-dataset':
-        # Makes a tf dataset with only the labels
-        outs = sds.validation.map(lambda x, y: y)
-        # Grabs each label and converts it to numpy
-        outs = [label.numpy() for label in outs]
-        outs = np.concatenate(outs, axis=0)
+    return xlsx_set_report(sds, model, args, 'training', args.report_training_ins)
 
-        # Make a prediction dataset by removing the labels and grab predictions
-        validation_prediction_set = sds.validation.map(lambda x, y: x)
-        predictions = model.predict(validation_prediction_set)
-
-    for i in range(predictions.shape[1]):
-        predict_columns.append('Prediction_%i' % i)
-         
-    df_outs = pd.DataFrame(outs, columns=args.data_outputs)
-    df_predict = pd.DataFrame(predictions, columns=predict_columns)
-    
-    # Combine the dataframes into one.
-    df_combined = pd.concat([df_outs, df_predict], axis=1)
-
-    # Get the input data for either numpy or tf-dataset.
-    if args.report_validation_ins:
-        if args.data_representation == 'numpy':
-            ins = sds.ins_validation
-
-        elif args.data_format == 'tf-dataset':
-            ins = sds.validation.map(lambda x, y: x)
-            ins = [features.numpy() for features in ins]
-            ins = np.concatenate(ins, axis=0)
-
-        # Make an input dataframe and combine it with the outs and predictions dataframe.
-        df_ins = pd.DataFrame(ins, columns=args.data_inputs)
-        df_combined = pd.concat([df_ins, df_combined], axis=1)
-        
-
-    return(df_combined)
-    
-def xlsx_testing_report(sds, model, args):
+def xlsx_validation_report(sds:SuperDataSet, model:keras.Model, args:argparse.Namespace)->pd.DataFrame:
     '''
-    TODO: we don't need 3 separate implementations.  And - we already computed predictions & 
-    don't need to repeat the process here. (just reference the results structure)
+    Validation set report: see xlsx_set_report()
 
-    Create a pandas DataFrame containing testing set predictions and labels.
-
-    Generates a report of model performance on the training set. Includes
-    model predictions, true outputs, and optionally the input features depending on
-    configuration.
-
-    Function supports both NumPy and TF datasets.
-
-    :param sd: Dataset container for training/validation/testing sets
+    :param sds: Dataset container for training/validation/testing sets
     :type sds: dataset.SuperDataset
 
     :param model: Trained keras model
     :type model: keras.Model
 
-    :param args: Parsed arguments
+    :param args: Parsed arguments (args.report_validation_ins: include the inputs)
     :type args: argparse.Namespace
 
-    :return: DataFrame containing testing predictions, labels, and optionally inputs
+    :return: DataFrame with the validation inputs (optional), outputs, and predictions
     :rtype: pandas.DataFrame
     '''
-    
-    predict_columns = []
-    
-    # Get the outs/labels for either the numpy data or tf-dataset data.
-    if args.data_representation == 'numpy':
-        outs = sds.outs_testing
-        predictions = model.predict(sds.ins_testing)
-    elif args.data_format == 'tf-dataset':
-        # Makes a tf dataset with only the labels
-        outs = sds.testing.map(lambda x, y: y)
-        # Grabs each label and converts it to numpy
-        outs = [label.numpy() for label in outs]
-        outs = np.concatenate(outs, axis=0)
+    return xlsx_set_report(sds, model, args, 'validation', args.report_validation_ins)
 
-        # Make a prediction dataset by removing the labels and grab predictions
-        testing_prediction_set = sds.testing.map(lambda x, y: x)
-        predictions = model.predict(testing_prediction_set)
+def xlsx_testing_report(sds:SuperDataSet, model:keras.Model, args:argparse.Namespace)->pd.DataFrame:
+    '''
+    Testing set report: see xlsx_set_report()
 
-    for i in range(predictions.shape[1]):
-        predict_columns.append('Prediction_%i' % i)
-         
-    df_outs = pd.DataFrame(outs, columns=args.data_outputs)
-    df_predict = pd.DataFrame(predictions, columns=predict_columns)
-    
-    # Combine the dataframes into one.
-    df_combined = pd.concat([df_outs, df_predict], axis=1)
+    :param sds: Dataset container for training/validation/testing sets
+    :type sds: dataset.SuperDataset
 
-    # Get the input data for either numpy or tf-dataset.
-    if args.report_testing_ins:
-        if args.data_representation == 'numpy':
-            ins = sds.ins_testing
+    :param model: Trained keras model
+    :type model: keras.Model
 
-        elif args.data_format == 'tf-dataset':
-            ins = sds.testing.map(lambda x, y: x)
-            ins = [features.numpy() for features in ins]
-            ins = np.concatenate(ins, axis=0)
+    :param args: Parsed arguments (args.report_testing_ins: include the inputs)
+    :type args: argparse.Namespace
 
-        # Make an input dataframe and combine it with the outs and predictions dataframe.
-        df_ins = pd.DataFrame(ins, columns=args.data_inputs)
-        df_combined = pd.concat([df_ins, df_combined], axis=1)
-
-    return(df_combined)
+    :return: DataFrame with the testing inputs (optional), outputs, and predictions
+    :rtype: pandas.DataFrame
+    '''
+    return xlsx_set_report(sds, model, args, 'testing', args.report_testing_ins)
 
 
-def prepare_and_execute_experiment(args):
+def prepare_and_execute_experiment(args:argparse.Namespace)->None:
     """
     Prepare the environment and execute the experiment.
 
@@ -1045,8 +1570,8 @@ def prepare_and_execute_experiment(args):
     :param args: Parsed arguments
     :type args: argparse.Namespace
 
-    :return: Created model from the experiment
-    :rtype: keras.Model
+    :return: None
+    :rtype: None
     """
     # Compatibility checks
     compatibility_checks(args)
@@ -1146,12 +1671,19 @@ def prepare_and_execute_experiment(args):
         model = wrapper_results.get('base_model', model)
 
         ######
+        # Check data names/shapes against the model inputs/outputs
+        check_model_data_compatibility(sds, model, args)
+
+        # The xlsx reports require a single input and output
+        check_xlsx_report_compatibility(sds, model, args)
+
+        ######
         # Execute the experiment
         execute_exp(sds, model, args, fbase, epochs_start)
 
     #return models
 
-def cartesian_override_args(parser, args):
+def cartesian_override_args(parser:CommentedArgumentParser, args:argparse.Namespace)->None:
     '''
     When a Cartesian product of experiments is specified, parse the
     specification of the experiments and select the one experiment

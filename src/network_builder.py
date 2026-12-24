@@ -1,6 +1,8 @@
 import os
 import sys
+import argparse
 from glob import glob
+from typing import Any
 
 # Import keras3_tools from proper path
 neuro_path = os.getenv("NEURO_REPOSITORY_PATH")
@@ -10,8 +12,10 @@ sys.path.append(neuro_path + '/keras3_tools/src/')
 from fully_connected_tools import *
 from cnn_tools import *
 from unet_tools import *
+import keras
 from keras.models import load_model
 from zero2neuro_debug import *
+from plugin_manager import PluginManager
 
 class NetworkBuilder:
     """
@@ -24,7 +28,7 @@ class NetworkBuilder:
     """
     
     @staticmethod
-    def check_args_rnn(args):
+    def check_args_rnn(args:argparse.Namespace)->None:
         """
         Validate RNN arguments.
         
@@ -46,7 +50,7 @@ class NetworkBuilder:
             handle_error('RNN: input_shape must be one or two dimensional', args.verbose)
 
     @staticmethod
-    def check_args_unet(args):
+    def check_args_unet(args:argparse.Namespace)->None:
         """
         Validate arguments used to construct a U-Net.
 
@@ -74,7 +78,7 @@ class NetworkBuilder:
             
 
     @staticmethod
-    def args2model(args, fbase:str, plugin_manager=None):
+    def args2model(args:argparse.Namespace, fbase:str, plugin_manager:PluginManager|None=None)->tuple[keras.Model|tuple[keras.Model, keras.layers.TextVectorization], int]:
         """
         Load an existing model or construct a new model from arguments.
 
@@ -341,7 +345,7 @@ class NetworkBuilder:
 #             return model
 
     @staticmethod
-    def recursive_summary(layer, indent=0):
+    def recursive_summary(layer:keras.layers.Layer, indent:int=0)->None:
         '''
         Recursively give a detailed summary of a model
 
@@ -357,7 +361,7 @@ class NetworkBuilder:
 
         #######################
         # --- helpers ---------
-        def shape_from_tensor(t):
+        def shape_from_tensor(t:Any)->str:
             """Get a nice shape string from a Tensor or KerasTensor (or list of them)."""
             if t is None:
                 return "?"
@@ -370,10 +374,10 @@ class NetworkBuilder:
             except Exception:
                 return "?"
 
-        def safe_attr(obj, name):
+        def safe_attr(obj:Any, name:str)->Any:
             return getattr(obj, name, None)
 
-        def fmt_weights(weights):
+        def fmt_weights(weights:list)->str:
             """Format a list of variables: show name + shape."""
             if not weights:
                 return "[]"
@@ -382,7 +386,7 @@ class NetworkBuilder:
                 for w in weights
                 ) + "]"
 
-        def dtype_from_tensor(t):
+        def dtype_from_tensor(t:Any)->str:
             """Get dtype string from a Tensor/KerasTensor (or list of them)."""
             if t is None:
                 return "?"
@@ -403,7 +407,7 @@ class NetworkBuilder:
             #except Exception:
             #    return str(dat)
 
-        def layer_dtype_fallback(l):
+        def layer_dtype_fallback(l:keras.layers.Layer)->str|None:
             """Best-effort dtype when no input/output tensors exist yet."""
             # Keras 3 commonly exposes compute_dtype; other attrs may exist too.
             for attr in ("compute_dtype", "dtype", "variable_dtype"):
@@ -416,7 +420,7 @@ class NetworkBuilder:
                     return str(v)
                 return "?"
 
-        def fmt_weights(weights):
+        def fmt_weights(weights:list)->str:
             """Format a list of variables: show name + shape + dtype."""
             if not weights:
                 return "[]"
@@ -467,7 +471,7 @@ class NetworkBuilder:
                 NetworkBuilder.recursive_summary(sub, indent + 2)
 
     @staticmethod
-    def compatibility_checks(args):
+    def compatibility_checks(args:argparse.Namespace)->None:
         """
         Validate compatibility between tokenizer and embedding arguments.
 

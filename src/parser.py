@@ -20,7 +20,7 @@ from commented_argparse import *
 
 
 #######################
-def create_parser(description='Zero2Neuro'):
+def create_parser(description:str='Zero2Neuro')->CommentedArgumentParser:
     '''
     Create argument parser
     '''
@@ -61,7 +61,7 @@ def create_parser(description='Zero2Neuro'):
     parser.add_argument('--training_mode', type=str, default=None, help='EXPIRED')
 
     parser.add_argument('--data_format', type=str, default=None, help='Incoming format for the data (tabular, pickle, xarray, tf-dataset, plugin)')
-    parser.add_argument('--data_representation', type=str, default='numpy', help='Internal format for the data (numpy, tf-dataset)')
+    parser.add_argument('--data_representation', type=str, default='numpy', help='Internal representation for the data (numpy, tf-dataset, dict)')
     # TOOD: fix set of options
     parser.add_argument('--data_split', type=str, default=None, help='Deprecated')
     parser.add_argument('--data_fold_split', type=str, default='identity', help='Split of data tables into folds (identity, group-by-file, group-by-example, random, random-stratify)')
@@ -396,7 +396,7 @@ class CartesianExperimentControl():
     ap.set_attributes_by_index(i, obj)
     
     '''
-    def __init__(self, parser:CommentedArgumentParser, params:list[str]|dict[str, []], verbose=0):
+    def __init__(self, parser:CommentedArgumentParser, params:list[str]|dict[str, list], verbose:int=0)->None:
         '''
         Constructor
 
@@ -425,7 +425,7 @@ class CartesianExperimentControl():
         # Iterator over the combinations 
         self.iter = (dict(zip(params,x))for x in product(*params.values()))
 
-    def _get_action(self, name:str)->argparse.Action:
+    def _get_action(self, name:str)->argparse.Action|None:
         '''
         Extract the details about the specified parser argument
 
@@ -443,7 +443,7 @@ class CartesianExperimentControl():
             # Did not find the argument
             return None
         
-    def get_index(self, i):
+    def get_index(self, i:int)->dict[str, Any]:
         '''
         Return the ith combination of parameters
         
@@ -453,14 +453,14 @@ class CartesianExperimentControl():
         
         return self.product[i]
 
-    def get_njobs(self):
+    def get_njobs(self)->int:
         '''
         :return: The total number of combinations of arguments
         '''
         
         return len(self.product)
 
-    def get_index_iterator(self):
+    def get_index_iterator(self)->range:
         '''
         Return an iterator over the valid indices
 
@@ -468,7 +468,7 @@ class CartesianExperimentControl():
         '''
         return range(self.get_njobs())
     
-    def set_attributes_by_index(self, i, obj):
+    def set_attributes_by_index(self, i:int, obj:argparse.Namespace)->str:
         '''
         For an arbitrary object (typical is 'args'), set the attributes
         to match the ith job parameters
@@ -501,7 +501,7 @@ class CartesianExperimentControl():
             
         return self.get_param_str(i)
     
-    def get_param_str(self, i):
+    def get_param_str(self, i:int)->str:
         '''
         Return the string that describes the ith job parameters.
         Useful for generating file names

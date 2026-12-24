@@ -62,7 +62,7 @@ class netcdf_loader(GenericPlugin):
     targets, and metadata as numpy arrays aligned with Zero2Neuro's tabular contract.
     '''
 
-    def __init__(self):
+    def __init__(self)->None:
         super().__init__()
         self.role = 'dataloader'
         self.parser.description = 'Load NetCDF files into structured numpy arrays.'

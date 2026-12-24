@@ -1,0 +1,10 @@
+--data_representation=tf-dataset
+--data_format=pickle
+--data_files
+io0.pkl
+io1.pkl
+io2.pkl
+--data_fold_split=identity
+--data_set_type=fixed
+--data_inputs
+x

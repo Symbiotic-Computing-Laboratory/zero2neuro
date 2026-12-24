@@ -59,3 +59,20 @@ per-sample weights in tabular data using the XOR problem
    - Data representation: numpy
    - Multiple data configurations across 6 variants
    - Fixed train/validation/testing data set splits
+
+- [Dict Representation Test](dict_test/README.md): Testing
+--data_representation=dict with a multi-input / multi-output model
+   - Data file type: pickle
+   - Data representation: dict
+   - Model type: custom network plugin with named inputs (a, b) and outputs (y1, y2)
+   - All fold splits: identity, group-by-file, group-by-example, random, random-stratify
+   - Fixed, holistic-cross-validation and hold-out-cross-validation data sets
+   - Expected-failure cases for input name and output shape mismatches
+
+- [Data/Model Compatibility Check Test](io_check_test/README.md): Testing
+the checks that the data match the model inputs/outputs, for the numpy and tf-dataset representations
+   - Data file types: pickle and saved tf-datasets
+   - Data representations: numpy and tf-dataset
+   - Compatible cases (exact shapes, size-1 last dimension, sparse class labels, dict and tuple elements) train to completion
+   - Incompatible cases (wrong input/output size, wrong number of inputs, wrong names) stop with a nonzero exit status
+   - Logging (--log_*_set) of single-array, dict and tuple data, and xlsx reports (single input/output only)

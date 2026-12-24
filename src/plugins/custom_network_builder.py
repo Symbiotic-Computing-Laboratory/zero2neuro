@@ -55,6 +55,9 @@ import os
 import sys
 import importlib.util
 import traceback
+import argparse
+from types import ModuleType, TracebackType
+from typing import Any
 
 if importlib.util.find_spec('keras') is not None:
     import keras as _keras
@@ -81,7 +84,7 @@ class custom_network_builder(GenericPlugin):
     No comma-separated key=value on the plugin_list line.
     '''
 
-    def __init__(self):
+    def __init__(self)->None:
         super().__init__()
         self.role = 'custom_network_builder'
         self.parser.description = (
@@ -109,7 +112,7 @@ class custom_network_builder(GenericPlugin):
     # Entry point — called by PluginManager
     # -------------------------------------------------------------------------
 
-    def call(self, **kwargs):
+    def call(self, **kwargs:Any)->dict[str, Any]:
         '''
         1. Validate network_file.
         2. Import the user module.
@@ -142,7 +145,7 @@ class custom_network_builder(GenericPlugin):
     # Step 1 — validate network_file: Checks if user's file (path) exists and ends with .py
     # -------------------------------------------------------------------------
 
-    def _validate_network_file(self, args):
+    def _validate_network_file(self, args:argparse.Namespace)->None:
         '''Raise a clear error if network_file is missing, absent on disk, or not .py.'''
         path = self.args.network_file
 
@@ -168,7 +171,7 @@ class custom_network_builder(GenericPlugin):
     # Step 2 — dynamically import the user's module
     # -------------------------------------------------------------------------
 
-    def _import_user_module(self, args):
+    def _import_user_module(self, args:argparse.Namespace)->ModuleType:
         '''
         Load the user's .py from any location on disk using importlib.
         Temporarily adds the file's directory to sys.path so sibling imports work.
@@ -180,17 +183,17 @@ class custom_network_builder(GenericPlugin):
 
         class _TemporaryPathManager:
             # 1. Setup: Check if the folder is already in the system path
-            def __init__(self, dir_path):
+            def __init__(self, dir_path:str)->None:
                 self.dir = dir_path
                 self.added = dir_path not in sys.path
             
             # 2. Start: Temporarily add the folder to the system path
-            def __enter__(self):
+            def __enter__(self)->None:
                 if self.added:
                     sys.path.insert(0, self.dir)
             
             # 3. Cleanup: Safely remove the folder when finished (even if it crashes)
-            def __exit__(self, exc_type, exc_val, exc_tb):
+            def __exit__(self, exc_type:type[BaseException]|None, exc_val:BaseException|None, exc_tb:TracebackType|None)->None:
                 if self.added and self.dir in sys.path:
                     sys.path.remove(self.dir)
 
@@ -220,7 +223,7 @@ class custom_network_builder(GenericPlugin):
     # Step 3 — call build_model
     # -------------------------------------------------------------------------
 
-    def _call_build_model(self, module, args):
+    def _call_build_model(self, module:ModuleType, args:argparse.Namespace)->Any:
         '''
         Call module.build_model(args).
 
@@ -237,7 +240,7 @@ class custom_network_builder(GenericPlugin):
     # Step 4 — validate the returned model
     # -------------------------------------------------------------------------
 
-    def _validate_model(self, model, args):
+    def _validate_model(self, model:Any, args:argparse.Namespace)->None:
         '''
         Check that build_model returned a compiled keras.Model.
 

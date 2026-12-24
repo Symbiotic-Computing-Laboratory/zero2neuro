@@ -6,8 +6,9 @@ as well as shared utilities for extracting data safely from the pipeline payload
 '''
 
 import argparse
+from typing import Any
 
-def require(kwargs, key):
+def require(kwargs:dict[str, Any], key:str)->Any:
     '''
     Extracts a required key from a kwargs payload.
     Raises a ValueError if the key is missing, ensuring plugins fail fast.
@@ -26,7 +27,7 @@ class GenericPlugin:
       2. Override `call(**kwargs)` to provide their core logic.
     '''
     
-    def __init__(self):
+    def __init__(self)->None:
         # The execution stage where this plugin will fire (e.g., 'preprocess')
         self.role = None
         
@@ -39,7 +40,7 @@ class GenericPlugin:
         # Optional string providing a usage example (shown in --list_plugins)
         self.example = None
 
-    def parse_args_inline(self, inline_str):
+    def parse_args_inline(self, inline_str:str|None)->None:
         '''
         Parses plugin-specific configurations from a comma-separated string.
         Example: "method=minmax,verbose" -> parses as --method minmax --verbose.
@@ -60,7 +61,7 @@ class GenericPlugin:
                     
         self.args = self.parser.parse_args(tokens)
 
-    def call(self, **kwargs):
+    def call(self, **kwargs:Any)->dict[str, Any]|None:
         '''
         Core execution logic for the plugin.
         Must be overridden by child classes.

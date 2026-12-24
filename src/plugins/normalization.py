@@ -28,7 +28,7 @@ class normalization(GenericPlugin):
     with the fitted keras.layers.Normalization instance.
     '''
 
-    def __init__(self):
+    def __init__(self)->None:
         '''Initialize the plugin and hook it into the 'preprocess' stage.'''
         super().__init__()
 

@@ -1,0 +1,17 @@
+--experiment_name=dict_group_by_example_holdout
+--data_representation=dict
+--data_format=pickle
+--data_inputs
+a
+b
+--data_outputs
+y1
+y2
+--data_weights=w
+--data_tag_examples
+tag
+--data_files
+dict_full.pkl
+--data_groups=grp
+--data_fold_split=group-by-example
+--data_set_type=hold-out-cross-validation

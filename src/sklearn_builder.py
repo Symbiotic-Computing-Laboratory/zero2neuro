@@ -77,10 +77,10 @@ from zero2neuro_debug import *
 class TransformOutputRavel(BaseEstimator, TransformerMixin):
     """Ravel the input array to 1-D; used in the y-pipeline to flatten (N,1) targets."""
 
-    def fit(self, X, y=None):
+    def fit(self, X:np.ndarray, y:np.ndarray|None=None)->'TransformOutputRavel':
         return self
 
-    def transform(self, X):
+    def transform(self, X:np.ndarray)->np.ndarray:
         return np.ravel(X)
 
 
@@ -1170,7 +1170,7 @@ class SklearnModeler:
         },
     }
 
-    def __init__(self, args:ArgumentParser, fbase:str):
+    def __init__(self, args:Namespace, fbase:str)->None:
         '''
         '''
         self.args = args
@@ -1178,7 +1178,7 @@ class SklearnModeler:
         self.pipeline = self.build_pipeline(args)
         self.y_pipeline = self.build_y_pipeline(args)
 
-    def execute_exp(self, sds:SuperDataSet):
+    def execute_exp(self, sds:SuperDataSet)->None:
         
         #if self.args.verbose >= 2:
         #    print(model.summary())
@@ -1310,7 +1310,7 @@ class SklearnModeler:
         return Pipeline([(name, self.build_step(name, ns, SklearnModeler.PIPELINE_REGISTRY))
                          for name in ns.skl_pipeline])
 
-    def build_y_pipeline(self, ns: Namespace):
+    def build_y_pipeline(self, ns: Namespace) -> Pipeline|None:
         '''
         Build the y Pipeline from ns.skl_y_pipeline, or return None if unset.
         '''

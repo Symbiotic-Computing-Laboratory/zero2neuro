@@ -36,13 +36,39 @@ from PIL import Image
 import keras
 from charset_normalizer import from_path
 from functools import reduce
+import argparse
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
+from plugin_manager import PluginManager
+
+if TYPE_CHECKING:
+    # xarray is imported only when it is used
+    import xarray as xr
+
+#####################
+# Type aliases
+
+# Inputs: a numpy array, or (for --data_representation=dict) a dict of numpy arrays
+ArrayOrDict = np.ndarray | dict[str, np.ndarray]
+
+# Example tags: one numpy array per tag name
+Tags = dict[str, np.ndarray]
+
+# One data table: (ins, outs, weights, tags, groups, stratify)
+DataTable = tuple[ArrayOrDict, np.ndarray | None, np.ndarray | None, Tags | None, np.ndarray | None, np.ndarray | None]
+
+# One fold, or one training/validation/testing data set: (ins, outs, weights, tags)
+Fold = tuple[ArrayOrDict, np.ndarray | None, np.ndarray | None, Tags | None]
+
+# Categorical translation rule: (column name, {value: translated value})
+CategoricalRule = tuple[str, dict]
 
 
 class SuperDataSet:
     # Valid file formats, as specified by --data_format
     FORMATS = ['tabular', 'tabular-indirect', 'pickle', 'xarray', 'tf-dataset', 'plugin']
 
-    def __init__(self, args, plugin_manager=None):
+    def __init__(self, args:argparse.Namespace, plugin_manager:PluginManager|None=None)->None:
         '''
         Constructor
         
@@ -132,7 +158,7 @@ class SuperDataSet:
         #####################
 
     @staticmethod
-    def _describe_object(name, v):
+    def _describe_object(name:str, v:Any)->None:
         '''
         Method for debugging tensor types
         '''
@@ -150,7 +176,7 @@ class SuperDataSet:
             except Exception:
                 print(f"  value={v!r}")
 
-    def folds_numpy_to_tf_dataset(self):
+    def folds_numpy_to_tf_dataset(self)->None:
         '''
         self.folds: 
             Each fold is a tuple of numpy arrays.  Replace each with a corresponding tf-dataset
@@ -181,7 +207,7 @@ class SuperDataSet:
         self.folds = newfolds
 
 
-    def save_folds_deprecated(self):
+    def save_folds_deprecated(self)->None:
         '''
         For numpy arrays, format the folds as TF Datasets and save to files
         
@@ -226,7 +252,7 @@ class SuperDataSet:
             handle_error('--data_save_folds only valid for numpy-based data', self.args.verbose)
             
             
-    def save_folds(self):
+    def save_folds(self)->None:
         '''
         Save the folds into tf-dataset files
         
@@ -246,7 +272,7 @@ class SuperDataSet:
             
 
         
-    def preprocess_datasets(self):
+    def preprocess_datasets(self)->None:
         '''
         After the training/validation/testing data sets have been created, we may have
         additional preprocessing that must take place before model training and evaluation
@@ -276,7 +302,7 @@ class SuperDataSet:
                 self.ins_testing     = preprocess_results.get('ins_test',   getattr(self, 'ins_testing', None))
                 self.outs_testing    = preprocess_results.get('outs_test',  getattr(self, 'outs_testing', None))
 
-    def preprocess_datasets_strings_numpy(self):
+    def preprocess_datasets_strings_numpy(self)->None:
         '''
         When a string object in a pandas DF is converted to numpy, its dtype is 'object'.
         Here, we correct for this:
@@ -320,7 +346,7 @@ class SuperDataSet:
                 
 
     @staticmethod
-    def is_missing_values(lst):
+    def is_missing_values(lst:list[int])->list[int]|None:
         '''
         Check to see if any values are missing between 0 and the max of a list
 
@@ -333,14 +359,14 @@ class SuperDataSet:
         return sorted(missing) if missing else None
 
     @staticmethod
-    def is_list_of_tuples(obj):
+    def is_list_of_tuples(obj:Any)->bool:
         return isinstance(obj, list) and all(isinstance(item, tuple) for item in obj)
 
     @staticmethod
-    def is_list_of_tf_datasets(obj):
+    def is_list_of_tf_datasets(obj:Any)->bool:
         return isinstance(obj, list) and all(isinstance(item, tf.data.Dataset) for item in obj)
     
-    def load_data(self):
+    def load_data(self)->None:
         '''
         Load the full set of data files
         '''
@@ -502,7 +528,7 @@ class SuperDataSet:
         #######
         print_debug("TOTAL DATA FILES: %d"%len(self.data), 1, self.args.debug)
 
-    def check_data_tables(self):
+    def check_data_tables(self)->None:
         '''
         Check in self.data that:
         - For each numpy array, we must have equal numbers of examples in
@@ -514,12 +540,12 @@ class SuperDataSet:
         if self.args.data_format != 'tf-dataset':
             # Loop over each data table
             for i, dt in enumerate(self.data):
-                n_examples = dt[0].shape[0]
+                n_examples = SuperDataSet.n_rows(dt[0])
                 print_debug("TABLE %d: ins_shape=%s, out_shape=%s, weights_shape=%s, groups_shape=%s"%(i,
-                                                                                                       None if dt[0] is None else dt[0].shape,
-                                                                                                       None if dt[1] is None else dt[1].shape,
-                                                                                                       None if dt[2] is None else dt[2].shape,
-                                                                                                       None if dt[3] is None else dt[3].shape),
+                                                                                                       SuperDataSet.shape2str(dt[0]),
+                                                                                                       SuperDataSet.shape2str(dt[1]),
+                                                                                                       SuperDataSet.shape2str(dt[2]),
+                                                                                                       SuperDataSet.shape2str(dt[3])),
                             4, self.args.debug)
 
                 # Check outs
@@ -557,7 +583,7 @@ class SuperDataSet:
 
             
         
-    def generate_folds(self):
+    def generate_folds(self)->None:
         '''
         Generate folds from the input data tables
 
@@ -624,7 +650,7 @@ class SuperDataSet:
         print_debug("TOTAL DATA FOLDS: %d"%len(self.folds), 1, self.args.debug)
 
     @staticmethod
-    def concatenate_data(dat:list[np.ndarray]|list[dict[str, np.ndarray]]):
+    def concatenate_data(dat:list[np.ndarray]|list[dict[str, np.ndarray]])->ArrayOrDict:
         '''
         Concatenate lists of data together along axis=0.
         :param dat: is either a list of numpy arrays or a list of dicts of numpy arrays
@@ -640,7 +666,49 @@ class SuperDataSet:
         else:
             return np.concatenate(dat, axis=0)
 
-    def generate_folds_by_group_numpy(self):
+    @staticmethod
+    def n_rows(dat:np.ndarray|dict[str, np.ndarray])->int:
+        '''
+        Number of examples in a numpy array or a dict of numpy arrays.
+
+        For a dict, all arrays are assumed to have the same number of examples
+        (see check_dict_arrays()), so the first array is used.
+
+        :param dat: Numpy array, or dict of numpy arrays (examples along axis 0)
+        :type dat: np.ndarray | dict[str, np.ndarray]
+
+        :return: Number of examples (size of the first dimension)
+        :rtype: int
+        '''
+        if isinstance(dat, dict):
+            # All values have the same number of rows: use the first one
+            return next(iter(dat.values())).shape[0]
+        else:
+            # Single array
+            return dat.shape[0]
+
+    @staticmethod
+    def take_rows(dat:np.ndarray|dict[str, np.ndarray], inds:np.ndarray)->np.ndarray|dict[str, np.ndarray]:
+        '''
+        Select a subset of examples (along axis 0) from a numpy array or a dict of numpy arrays.
+
+        :param dat: Numpy array, or dict of numpy arrays (examples along axis 0)
+        :type dat: np.ndarray | dict[str, np.ndarray]
+
+        :param inds: Indices of the examples to select
+        :type inds: np.ndarray
+
+        :return: The selected examples, in the same form as dat
+        :rtype: np.ndarray | dict[str, np.ndarray]
+        '''
+        if isinstance(dat, dict):
+            # Select the same rows from every array in the dict
+            return {k: v[inds, ...] for k, v in dat.items()}
+        else:
+            # Single array: indexing along axis 0 works for any number of dimensions
+            return dat[inds, ...]
+
+    def generate_folds_by_group_numpy(self)->list[Fold]:
         '''
         Folds by file group for numpy case
 
@@ -705,7 +773,7 @@ class SuperDataSet:
             
         return data_out
 
-    def generate_folds_by_example_numpy(self):
+    def generate_folds_by_example_numpy(self)->list[Fold]:
         '''
 
         Each example has a column that indicates which fold it belongs to
@@ -781,13 +849,25 @@ class SuperDataSet:
 
 
     @staticmethod
-    def shape2str(mat:np.array)->str:
+    def shape2str(mat:np.ndarray|dict[str, np.ndarray]|None)->str:
+        '''
+        Describe the shape of an array (or of each array in a dict), for debugging output.
+
+        :param mat: Numpy array, dict of numpy arrays, or None
+        :type mat: np.ndarray | dict[str, np.ndarray] | None
+
+        :return: 'None', the array shape, or a dict mapping each key to its array shape
+        :rtype: str
+        '''
         if mat is None:
             return 'None'
+        elif isinstance(mat, dict):
+            # One shape per key
+            return str({k: v.shape for k, v in mat.items()})
         else:
             return str(mat.shape)
 
-    def generate_folds_by_group_tf(self):
+    def generate_folds_by_group_tf(self)->list[tf.data.Dataset]:
         '''
         Folds by file group for tf datasets
         '''
@@ -814,7 +894,7 @@ class SuperDataSet:
             
         return group_ds
 
-    def generate_datasets(self):
+    def generate_datasets(self)->None:
         '''
         Translate a list of folds into a training, validation, and testing data set
 
@@ -824,8 +904,9 @@ class SuperDataSet:
         if((self.folds is None) or (len(self.folds) == 0)):
             handle_error("No folds specified", self.args.verbose)
             
-        if self.args.data_representation == "numpy":
-            # Numpy representation
+        if self.args.data_representation in ["numpy", "dict"]:
+            # Numpy representation (for dict, ins_* hold the full dict of numpy arrays;
+            #  outs_* and weights_* are None until get_xyw() is called)
             if self.args.data_set_type == "fixed":
                 self.dataset_split_fixed()
             elif self.args.data_set_type == "holistic-cross-validation":
@@ -945,7 +1026,7 @@ class SuperDataSet:
             handle_error("Unrecognized data_representation (%s)"%self.args.data_representation,
                          self.args.verbose)
 
-    def dataset_split_fixed(self):
+    def dataset_split_fixed(self)->None:
         '''
         Assign one fold to each of training, validation, testing
 
@@ -1010,7 +1091,7 @@ class SuperDataSet:
             # Tags
             self.tags_testing = self.folds[2][3]
     
-    def tf_split_fixed(self):
+    def tf_split_fixed(self)->None:
         data_len = len(self.folds)
 
         print("SPLIT %d"%data_len)
@@ -1032,7 +1113,7 @@ class SuperDataSet:
             # Testing set
             self.testing = self.folds[2]
 
-    def tf_split_cross_validation(self):
+    def tf_split_cross_validation(self)->None:
         '''
         self.folds -> training/validation/testing datasets
         
@@ -1070,7 +1151,7 @@ class SuperDataSet:
         # Test set only has one fold
         self.testing = self.folds[test_fold]
 
-    def combine_all_data_tables(self):
+    def combine_all_data_tables(self)->DataTable:
         '''
         Combine all data tables into a single ins, outs, weights, tags, groups, stratify
 
@@ -1104,7 +1185,7 @@ class SuperDataSet:
         return tuple(result)
 
     @staticmethod
-    def _compute_random_shuffle(n:int, n_folds:int, arr:np.array):
+    def _compute_random_shuffle(n:int, n_folds:int, arr:np.ndarray)->list[np.ndarray]:
         '''
         Split arr randomly across n_folds as evenly as possible
 
@@ -1133,7 +1214,7 @@ class SuperDataSet:
         return fold_inds
 
     @staticmethod
-    def _compute_random_stratify_shuffle(n:int, n_folds:int, arr:np.array, stratify:np.array):
+    def _compute_random_stratify_shuffle(n:int, n_folds:int, arr:np.ndarray, stratify:np.ndarray)->list[np.ndarray]:
         '''
         Split arr randomly across n_folds as evenly as possible, while keeping
         each stratification class balanced across the folds
@@ -1185,7 +1266,7 @@ class SuperDataSet:
 
         return folds
     
-    def generate_folds_random_numpy(self, stratify_samples=False):
+    def generate_folds_random_numpy(self, stratify_samples:bool=False)->None:
         '''
         Translate the set of data tables into a set of folds with
         random sampling.  Specifically: self.data -> self.folds
@@ -1203,7 +1284,7 @@ class SuperDataSet:
         nfolds = self.args.data_n_folds
 
         # Size of the dataset
-        n = ins.shape[0]
+        n = SuperDataSet.n_rows(ins)
 
         # List of indices for the examples
         arr = np.arange(n)
@@ -1217,7 +1298,8 @@ class SuperDataSet:
             fold_inds = SuperDataSet._compute_random_shuffle(n, nfolds, arr)
         
         # Now slice the data
-        ins_folds = [ins[inds,...] for inds in fold_inds]
+        # (ins may be a dict of numpy arrays when data_representation=dict)
+        ins_folds = [SuperDataSet.take_rows(ins, inds) for inds in fold_inds]
 
         if outs is None:
             outs_folds = [None] * nfolds
@@ -1239,7 +1321,7 @@ class SuperDataSet:
         # Create a list of tuples, one for each fold
         self.folds = list(zip(ins_folds, outs_folds, weights_folds, tags_folds))
 
-    def _compute_fold_indices(self):
+    def _compute_fold_indices(self)->tuple[int, int, int, np.ndarray, np.ndarray, int]:
         '''
         Compute the fold details for the training/validation/teest data sets
         '''
@@ -1278,7 +1360,7 @@ class SuperDataSet:
 
         return nfolds, n_train_folds, rotation, tr_folds, val_folds, test_fold
         
-    def split_cross_validation(self):
+    def split_cross_validation(self)->None:
         '''
         self.folds -> training/validation/testing datasets
         
@@ -1291,7 +1373,7 @@ class SuperDataSet:
 
         ## Training set
         # Inputs
-        self.ins_training = np.concatenate([self.folds[f][0] for f in tr_folds], axis=0)
+        self.ins_training = SuperDataSet.concatenate_data([self.folds[f][0] for f in tr_folds])
 
         # Outputs
         if self.folds[tr_folds[0]][1] is not None:
@@ -1309,7 +1391,7 @@ class SuperDataSet:
         #self.ins_validation, self.outs_validation, self.weights_validation, _ = self.folds[val_fold]
 
         # Inputs
-        self.ins_validation = np.concatenate([self.folds[f][0] for f in val_folds], axis=0)
+        self.ins_validation = SuperDataSet.concatenate_data([self.folds[f][0] for f in val_folds])
 
         # Outputs
         if self.folds[val_folds[0]][1] is not None:
@@ -1326,7 +1408,7 @@ class SuperDataSet:
         ## Testing: take only the first 4 elements (ins, outs, weights, tags)
         self.ins_testing, self.outs_testing, self.weights_testing, self.tags_testing = self.folds[test_fold]
 
-    def describe(self):
+    def describe(self)->dict[str, Any]:
         return {'dataset_type': self.dataset_type,
                 'rotation': self.args.rotation,
                 'nfolds': self.nfolds,
@@ -1335,12 +1417,12 @@ class SuperDataSet:
 
     @staticmethod
     def load_tabular_file(file_name:str,
-                          col_range:[int]=None,
-                          col_list:[int]=None,
-                          skiprows:int=None,
-                          sheet_name:str=None,
-                          header_names:[str]=None,
-                          encoding:str=None):
+                          col_range:list[int]|None=None,
+                          col_list:list[int]|None=None,
+                          skiprows:int|None=None,
+                          sheet_name:str|None=None,
+                          header_names:list[str]|None=None,
+                          encoding:str|None=None)->pd.DataFrame:
         '''
         Load a CSV or XLSX file
 
@@ -1426,7 +1508,84 @@ class SuperDataSet:
         
         return None
         
-    def load_pickle_set(self):
+    def check_dict_arrays(self, d:dict, file_name:str)->None:
+        '''
+        For data_representation=dict: check that every value in a loaded dict is a numpy
+        array and that all arrays have the same number of examples (first dimension).
+
+        Exits with an error (handle_error()) if a check fails.
+
+        :param d: Dict loaded from a pickle file
+        :type d: dict
+
+        :param file_name: Name of the file (for error messages)
+        :type file_name: str
+
+        :return: None
+        :rtype: None
+        '''
+        # The file must hold a dict with at least one key
+        if not isinstance(d, dict) or len(d) == 0:
+            handle_error("data_representation=dict: pickle file %s must contain a non-empty dict"%file_name,
+                         self.args.verbose)
+
+        # Number of examples, taken from the first array
+        n_examples = None
+
+        for k, v in d.items():
+            # Every value must be a numpy array...
+            if not isinstance(v, np.ndarray):
+                handle_error("data_representation=dict: key '%s' in pickle file %s is not a numpy array (%s)"%(k, file_name, type(v).__name__),
+                             self.args.verbose)
+
+            # ... with an example dimension
+            if v.ndim == 0:
+                handle_error("data_representation=dict: key '%s' in pickle file %s is a scalar array"%(k, file_name),
+                             self.args.verbose)
+
+            # All arrays must have the same number of examples
+            if n_examples is None:
+                n_examples = v.shape[0]
+            elif v.shape[0] != n_examples:
+                handle_error("data_representation=dict: key '%s' in pickle file %s has %d examples (expected %d)"%(k, file_name, v.shape[0], n_examples),
+                             self.args.verbose)
+
+    def get_xyw(self, which:str)->tuple[dict[str, np.ndarray]|None, dict[str, np.ndarray]|None, np.ndarray|None]:
+        '''
+        For data_representation=dict: extract the model inputs, outputs, and sample weights
+        for one of the data sets.  This is done right before calling model.fit(),
+        model.evaluate(), or model.predict().
+
+        The full dict for the data set is held in ins_<which>.  Only the keys named by
+        --data_inputs, --data_outputs, and --data_weights are passed on to the model.
+
+        :param which: Data set: 'training', 'validation', or 'testing'
+        :type which: str
+
+        :return: Tuple (x, y, w):
+            - x: dict of numpy arrays, one key for each of args.data_inputs
+            - y: dict of numpy arrays, one key for each of args.data_outputs (None if no outputs)
+            - w: numpy array of sample weights from key args.data_weights (None if not specified)
+
+          If the data set does not exist (e.g., no testing set), then (None, None, None)
+        :rtype: tuple
+        '''
+        if which not in ['training', 'validation', 'testing']:
+            handle_error("get_xyw(): unknown data set (%s)"%which, self.args.verbose)
+
+        # Full dict for this data set (None if the data set does not exist)
+        d = getattr(self, 'ins_' + which)
+        if d is None:
+            return None, None, None
+
+        # Select the keys that the model uses
+        x = {k: d[k] for k in self.args.data_inputs}
+        y = None if self.args.data_outputs is None else {k: d[k] for k in self.args.data_outputs}
+        w = None if self.args.data_weights is None else d[self.args.data_weights]
+
+        return x, y, w
+
+    def load_pickle_set(self)->list[DataTable]:
         '''
         Load a set of pickle data files and create a set of (ins, outs, weights, tags, groups, stratify) for each one.
 
@@ -1441,6 +1600,11 @@ class SuperDataSet:
         '''
 
         data = []
+
+        # data_representation=dict: keep the full dict as the "ins" element of the tuple.
+        #  Inputs, outputs, and weights are only extracted from the dict right before
+        #  calling model.fit/evaluate/predict (see get_xyw())
+        dict_rep = (self.args.data_representation == 'dict')
         
         # Load all of the pickle files
         d_all = [SuperDataSet.load_pickle_file(self.args.dataset_directory, f) for f in self.args.data_files]
@@ -1504,15 +1668,21 @@ class SuperDataSet:
                 label=f"pickle file {self.args.data_files[i]}",
                 verbose=self.args.verbose,
             )
-            
-            # Concatenate all of the features along the last axis
-            # TODO: check the shapes of these numpy arrays
-            ins = np.concatenate([d[key] for key in self.args.data_inputs], axis=-1)
+
+            if dict_rep:
+                # Keep the full dict: all values must be numpy arrays with the same number of examples
+                self.check_dict_arrays(d, self.args.data_files[i])
+                ins = d
+            else:
+                # Concatenate all of the features along the last axis
+                # TODO: check the shapes of these numpy arrays
+                ins = np.concatenate([d[key] for key in self.args.data_inputs], axis=-1)
 
 
             # Input feature translation from categorical to float
             #  NOTE: we assume that the columns being translated are not in input_columns
-            if self.categorical_feature_translation is not None:
+            #  (not supported for data_representation=dict: see compatibility_checks())
+            if (not dict_rep) and (self.categorical_feature_translation is not None):
                 vecs = []
                 # Loop over each translation rule
                 for col, d_tr in self.categorical_feature_translation:
@@ -1547,9 +1717,10 @@ class SuperDataSet:
             
             #####
             # Assemble the ins, outs, weights, tags, groups
+            #  For dict representation, outs and weights stay in the dict (ins)
             ds = (ins,)
 
-            if self.args.data_outputs is not None:
+            if (not dict_rep) and (self.args.data_outputs is not None):
              
                 # TODO: check the shapes of these numpy arrays
                 # Concatenate all of the features along the last axis
@@ -1558,7 +1729,7 @@ class SuperDataSet:
             else:
                 ds = ds + (None,)
             
-            if self.args.data_weights is not None:
+            if (not dict_rep) and (self.args.data_weights is not None):
                 # There is only one weight feature
                 weights = d[self.args.data_weights]
                 ds = ds + (weights,)
@@ -1640,7 +1811,7 @@ class SuperDataSet:
         return mapped
 
     @staticmethod
-    def _translate_dict_categorical(d:dict, categorical_translation,
+    def _translate_dict_categorical(d:dict, categorical_translation:list[CategoricalRule]|None,
                                     label:str='', verbose:int=0)->None:
         '''Apply all categorical integer mappings in-place to a dict of numpy arrays.'''
         if categorical_translation is None:
@@ -1653,7 +1824,7 @@ class SuperDataSet:
                 )
 
     @staticmethod
-    def _xarray_resolve_paths(file_path:str, verbose:int=0, dataset_path:str=None)->list:
+    def _xarray_resolve_paths(file_path:str, verbose:int=0, dataset_path:str|None=None)->list:
         '''
         Resolve one --data_files entry into a sorted list of existing files.
 
@@ -1680,9 +1851,10 @@ class SuperDataSet:
         return [full_path]
 
     @staticmethod
-    def _xarray_open_dataset(paths:list[str], sample_dim:str=None, engine=None,
-                             group:str=None, decode_times=None, combine:str='auto',
-                             verbose:int=0, debug_level:int=0, label:str=''):
+    def _xarray_open_dataset(paths:list[str], sample_dim:str|None=None,
+                             engine:str|Callable[[str], str]|None=None,
+                             group:str|None=None, decode_times:bool|None=None, combine:str='auto',
+                             verbose:int=0, debug_level:int=0, label:str='')->'xr.Dataset':
         '''
         Open one or more xarray-readable files and merge them into an in-memory xr.Dataset.
         Shared by SuperDataSet.load_xarray_file() and the netcdf_loader plugin.
@@ -1743,8 +1915,8 @@ class SuperDataSet:
         return ds
 
     @staticmethod
-    def load_xarray_file(dataset_path:str, file_name:str, sample_dim:str=None,
-                         engine:str=None, verbose:int=0)->dict:
+    def load_xarray_file(dataset_path:str, file_name:str, sample_dim:str|None=None,
+                         engine:str|None=None, verbose:int=0)->dict:
         '''
         Load one --data_files entry with xarray and return a dict of numpy arrays,
         i.e. the same structure that load_pickle_file() returns.
@@ -1789,7 +1961,7 @@ class SuperDataSet:
         '''
         return arr[..., np.newaxis]
 
-    def load_xarray_set(self):
+    def load_xarray_set(self)->list[DataTable]:
         '''
         Load a set of xarray-readable files (NetCDF/HDF5) and create a set of
         (ins, outs, weights, tags, groups, stratify) for each --data_files entry.
@@ -1955,7 +2127,7 @@ class SuperDataSet:
             
 
     @staticmethod
-    def parse_value_mapping(s):
+    def parse_value_mapping(s:str)->CategoricalRule:
         '''
         from ChatGPT
         '''
@@ -1965,7 +2137,7 @@ class SuperDataSet:
         return key.strip(), {v: i for i, v in enumerate(items)}
 
     @staticmethod
-    def parse_value_mapping_direct(s):
+    def parse_value_mapping_direct(s:str)->CategoricalRule:
         '''
         Parse a string of the form:
         VAR:STR0->INT0,STR1->INT1,...
@@ -1988,7 +2160,7 @@ class SuperDataSet:
         return key.strip(), mapping
 
     @staticmethod
-    def parse_value_mapping_float(s):
+    def parse_value_mapping_float(s:str)->CategoricalRule:
         '''
         Parse a string of the form:
         VAR:STR0->FLOAT0,STR1->FLOAT1,...
@@ -2018,7 +2190,7 @@ class SuperDataSet:
 
         return key.strip(), mapping
 
-    def load_table_set(self):
+    def load_table_set(self)->list[DataTable]:
         # Right now, can only have one tabular file
         #assert len(self.args.data_files) == 1, "Only support loading single tabular files"
 
@@ -2064,7 +2236,7 @@ class SuperDataSet:
 
 
     @staticmethod
-    def _translate_categorical_variables(df:pd.DataFrame, categorical_translation:list[(str, dict)]):
+    def _translate_categorical_variables(df:pd.DataFrame, categorical_translation:list[CategoricalRule])->None:
         '''
         Translate the defined categorical variables in the df into the 
         corresponding integer values
@@ -2100,31 +2272,31 @@ class SuperDataSet:
     def load_table(self,
                    dataset_path:str,
                    file_name:str,
-                   input_columns:[str],
-                   output_columns:[str],
-                   data_weights:str,
-                   data_groups:str,
-                   data_tags:list[str]=None,
-                   data_stratify:str=None,
-                   input_column_file_name:str=None,
-                   input_column_file_type:str=None,
-                   output_column_file_name:str=None,
-                   output_column_file_type:str=None,
-                   input_column_file_variables:list[str]=None,
-                   output_column_file_variables:list[str]=None,
-                   generic_column_file_name:str=None,
-                   generic_column_file_type:str=None,
-                   dataset_indirect_path:str=None,
-                   categorical_translation:list[tuple[str, dict]]=None,
-                   categorical_feature_translation:list[tuple[str, dict]]=None,
+                   input_columns:list[str],
+                   output_columns:list[str]|None,
+                   data_weights:str|None,
+                   data_groups:str|None,
+                   data_tags:list[str]|None=None,
+                   data_stratify:str|None=None,
+                   input_column_file_name:str|None=None,
+                   input_column_file_type:str|None=None,
+                   output_column_file_name:str|None=None,
+                   output_column_file_type:str|None=None,
+                   input_column_file_variables:list[str]|None=None,
+                   output_column_file_variables:list[str]|None=None,
+                   generic_column_file_name:str|None=None,
+                   generic_column_file_type:str|None=None,
+                   dataset_indirect_path:str|None=None,
+                   categorical_translation:list[tuple[str, dict]]|None=None,
+                   categorical_feature_translation:list[tuple[str, dict]]|None=None,
                    verbose_level:int=0,
-                   tabular_xlsx_sheet_name:str=None,
-                   tabular_column_range=None,
-                   tabular_column_list=None,
-                   tabular_header_row=None,
-                   tabular_header_names=None,
-                   tabular_encoding:str=None,
-                   debug=0):   
+                   tabular_xlsx_sheet_name:str|None=None,
+                   tabular_column_range:list[int]|None=None,
+                   tabular_column_list:list[int]|None=None,
+                   tabular_header_row:int|None=None,
+                   tabular_header_names:list[str]|None=None,
+                   tabular_encoding:str|None=None,
+                   debug:int=0)->DataTable:   
         '''
         Load a table.
 
@@ -2325,7 +2497,7 @@ class SuperDataSet:
 
         return ins, outs, weights, tags, groups, stratify
 
-    def load_table_indirect_set(self):
+    def load_table_indirect_set(self)->list[DataTable]:
         '''
         Load a set of indirect tabular files.
 
@@ -2405,22 +2577,22 @@ class SuperDataSet:
     def load_table_indirect_images(dataset_path:str,
                                    dataset_indirect_path:str,
                                    file_name:str,
-                                   input_columns:[str],
-                                   output_columns:[str],
-                                   data_weights:str=None,
-                                   data_groups:str=None,
-                                   data_tags:list[str]=None,
-                                   data_stratify:str=None,
+                                   input_columns:list[str],
+                                   output_columns:list[str]|None,
+                                   data_weights:str|None=None,
+                                   data_groups:str|None=None,
+                                   data_tags:list[str]|None=None,
+                                   data_stratify:str|None=None,
                                    #categorical_translation:list[tuple[str, dict]]=None,
                                    #categorical_feature_translation:list[tuple[str, dict]]=None,
                                    verbose_level:int=0,
-                                   tabular_column_range:[int]=None,
-                                   tabular_column_list:[int]=None,
-                                   tabular_header_row:int=None,
-                                   tabular_sheet_name:str=None,
-                                   tabular_header_names:[str]=None,
-                                   tabular_encoding:str=None,
-                                   debug:int=0):
+                                   tabular_column_range:list[int]|None=None,
+                                   tabular_column_list:list[int]|None=None,
+                                   tabular_header_row:int|None=None,
+                                   tabular_sheet_name:str|None=None,
+                                   tabular_header_names:list[str]|None=None,
+                                   tabular_encoding:str|None=None,
+                                   debug:int=0)->DataTable:
         '''
         Load a table and interpret the input column as containing an image file name.
         Load each of these images as part of the inputs.
@@ -2530,7 +2702,7 @@ class SuperDataSet:
         return ins, outs, weights, tags, groups, stratify
 
 
-    def load_tf_set(self):
+    def load_tf_set(self)->list[tf.data.Dataset]:
         # TODO: check to make sure it exists.
         tf_datasets = []
         for datafile in self.args.data_files:
@@ -2540,7 +2712,7 @@ class SuperDataSet:
         
         return tf_datasets
 
-    def load_via_plugin(self):
+    def load_via_plugin(self)->list[DataTable]:
         '''
         Delegate data loading to a plugin registered with role='dataloader'.
 
@@ -2602,7 +2774,7 @@ class SuperDataSet:
 
     @staticmethod
     def _calculate_fold_indices_for_rotation(n_train_folds:int, nfolds:int, rotation:int, data_split:str,
-                         verbose:int=0, debug:int=0, n_validation_folds:int=1)->([int], [int], int):
+                         verbose:int=0, debug:int=0, n_validation_folds:int=1)->tuple[np.ndarray, np.ndarray, int]:
         '''
         Given numbers of training, validation, and total folds; and rotation and splitting method,
         compute the list of folds for the training, validation, and testing data sets
@@ -2664,7 +2836,7 @@ class SuperDataSet:
 
     # method takes in a fold index, number of folds, and total number of variables in data
     @staticmethod
-    def calculate_indices(fold_i, nfolds, n):
+    def calculate_indices(fold_i:int, nfolds:int, n:int)->np.ndarray:
         splices = n // nfolds # Calculates how much data one fold should use
 
         # Where to start, i.e a dataset of 10 folds with 100 values and 10 splices per fold the eigth fold would have 
@@ -2679,7 +2851,7 @@ class SuperDataSet:
         return np.arange(start_idx, end_idx_exclusive)
 
     @staticmethod
-    def get_normalization_divisor(dtype):
+    def get_normalization_divisor(dtype:np.dtype)->int|float:
         '''
         From chatgpt
         '''
@@ -2691,7 +2863,7 @@ class SuperDataSet:
             raise TypeError(f"Unsupported dtype: {dtype}")
     
     @staticmethod
-    def load_image_np(base_dir:str, fname:str, channels:str="RGB")->np.array:
+    def load_image_np(base_dir:str, fname:str, channels:str="RGB")->np.ndarray:
 
         # Construct the full path
         # TODO: generalize this implementation
@@ -2709,7 +2881,7 @@ class SuperDataSet:
         return arr
 
     @staticmethod
-    def load_image_set_np(base_dir:str, fnames:[str], channels:str="RGB")->np.array:
+    def load_image_set_np(base_dir:str, fnames:list[str], channels:str="RGB")->np.ndarray:
         '''
         Load a set of images.  We assume that all images are the same size
 
@@ -2724,7 +2896,7 @@ class SuperDataSet:
         return np.stack(images, axis = 0)
 
     @staticmethod
-    def load_npy_set_np(base_dir:str, fnames:[str])->np.array:
+    def load_npy_set_np(base_dir:str, fnames:list[str])->np.ndarray:
         '''
         Load a set of npy files.  We assume that all objects are the same size
 
@@ -2738,7 +2910,7 @@ class SuperDataSet:
         return np.stack(dat, axis = 0)
 
     @staticmethod
-    def load_npy_np(base_dir:str, fname:str)->np.array:
+    def load_npy_np(base_dir:str, fname:str)->np.ndarray:
         '''
         Load a single npy file
         '''
@@ -2752,7 +2924,7 @@ class SuperDataSet:
         return np.load(path)
 
     @staticmethod
-    def _stack_sample_arrays(dat:list, fnames, label:str, verbose:int=0)->np.ndarray:
+    def _stack_sample_arrays(dat:list[np.ndarray], fnames:list[str], label:str, verbose:int=0)->np.ndarray:
         '''
         Validate that every per-row sample array shares the same shape, then stack
         along axis 0 to produce (N_samples, ...). Shared by xarray and plugin loaders.
@@ -2766,8 +2938,8 @@ class SuperDataSet:
         return np.stack(dat, axis=0)
 
     @staticmethod
-    def load_xarray_set_np(base_dir:str, fnames:[str], variables:list[str]=None,
-                           engine:str=None, verbose:int=0)->np.array:
+    def load_xarray_set_np(base_dir:str, fnames:list[str], variables:list[str]|None=None,
+                           engine:str|None=None, verbose:int=0)->np.ndarray:
         '''
         Load a set of xarray-readable files (one example per file), e.g. a table whose
         'File' column lists NetCDF files the same way core50 lists image files.
@@ -2783,8 +2955,8 @@ class SuperDataSet:
         return SuperDataSet._stack_sample_arrays(dat, fnames, 'xarray', verbose)
 
     @staticmethod
-    def load_xarray_np(base_dir:str, fname:str, variables:list[str]=None,
-                       engine:str=None, verbose:int=0)->np.array:
+    def load_xarray_np(base_dir:str, fname:str, variables:list[str]|None=None,
+                       engine:str|None=None, verbose:int=0)->np.ndarray:
         '''
         Load a single xarray-readable file that holds exactly one example.
 
@@ -2814,7 +2986,7 @@ class SuperDataSet:
 
         return np.stack(arrays, axis=-1)
 
-    def load_plugin_set_np(self, base_dir:str, fnames:[str], variables:list[str]=None)->np.array:
+    def load_plugin_set_np(self, base_dir:str, fnames:list[str], variables:list[str]|None=None)->np.ndarray:
         '''
         Load a set of files with a plugin.  We assume that all objects are the same size
 
@@ -2827,7 +2999,7 @@ class SuperDataSet:
         dat = [self.load_plugin_np(base_dir, f, variables=variables) for f in fnames]
         return SuperDataSet._stack_sample_arrays(dat, fnames, 'plugin', self.args.verbose)
 
-    def load_plugin_np(self, base_dir:str, fname:str, variables:list[str]=None)->np.array:
+    def load_plugin_np(self, base_dir:str, fname:str, variables:list[str]|None=None)->np.ndarray:
         '''
         Load a single file using a plugin registered with role='nd_array_loader'.
         '''
@@ -2859,7 +3031,7 @@ class SuperDataSet:
 
         return data
 
-    def load_generic_plugin_set_np(self, base_dir:str, fnames:[str])->np.array:
+    def load_generic_plugin_set_np(self, base_dir:str, fnames:list[str])->tuple[np.ndarray|None, np.ndarray|None, np.ndarray|None]:
         '''
         Load a set of files with a plugin; each file potentially contains ins, outs, weights.  
         We assume that all of these objects are the same size
@@ -2897,7 +3069,7 @@ class SuperDataSet:
 
         return ins, outs, weights
 
-    def load_generic_plugin_np(self, base_dir:str, fname:str)->np.array:
+    def load_generic_plugin_np(self, base_dir:str, fname:str)->tuple[np.ndarray|None, np.ndarray|None, np.ndarray|None]:
         '''
         Load a single file using a plugin.  
         This single file will provide ins, outs, and weights.  Each is either 

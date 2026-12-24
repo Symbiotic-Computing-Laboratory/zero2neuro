@@ -11,7 +11,7 @@ class CommentedArgumentParser(argparse.ArgumentParser):
     From ChatGPT
     '''
     
-    def convert_arg_line_to_args(self, line):
+    def convert_arg_line_to_args(self, line:str)->list[str]:
         # Remove comments, strip only the RIGHT side (your requirement)
         line = line.split("#", 1)[0].rstrip()
 
@@ -37,7 +37,7 @@ class CommentedArgumentParser(argparse.ArgumentParser):
         # Value lines: keep internal whitespace, but trailing is already stripped
         return [line]
     
-    def parse_args_from_file(self, filepath):
+    def parse_args_from_file(self, filepath:str)->argparse.Namespace:
         '''
         Parse the arguments from a specified file.  
         We assume that the parser has already been configured

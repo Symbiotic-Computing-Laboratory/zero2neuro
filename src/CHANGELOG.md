@@ -4,6 +4,8 @@ Use inverse order
 
 ## v0.12.4 2026-12-22
 * Added loss_class_weight for categorical loss functions
+* Added a third internal data representation: dictionaries.  This will allow models with multiple input and output tensors.
+* ...
 
 ## v0.12.3 2026-12-17
 * Added built-in xarray data format (--data_format=xarray) with support for single files and file ranges (--xarray_sample_dim, --xarray_engine)

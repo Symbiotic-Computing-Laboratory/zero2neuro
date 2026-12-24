@@ -4,8 +4,9 @@ Generic debugging tools
 import inspect
 import traceback
 import sys
+from typing import NoReturn
 
-def print_debug(strg:str="", threshold:int=0, debug_level:int=1):
+def print_debug(strg:str="", threshold:int=0, debug_level:int=1)->None:
     '''
     Conditionally generate debugging output
 
@@ -20,9 +21,9 @@ def print_debug(strg:str="", threshold:int=0, debug_level:int=1):
         print(strg)
         print("#############")
 
-def handle_error(msg: str="", verbosity: int=2):
+def handle_error(msg:str="", verbosity:int=2)->NoReturn:
     '''
-    Generate a terminal error message and exit python
+    Generate a terminal error message and exit python with status 1
     
     :param msg: Message to print
     :param verbosity: Level of output to generate.
@@ -38,7 +39,7 @@ def handle_error(msg: str="", verbosity: int=2):
             # Placeholder, do nothing?
             print()
             print(msg)
-            sys.exit()
+            sys.exit(1)
             
         case 1: 
             # Just show error message and location of call
@@ -47,7 +48,7 @@ def handle_error(msg: str="", verbosity: int=2):
             line_num = frame.f_lineno
             file_name = inspect.stack()[1].filename
             print(msg, "Occured at line:", line_num, "in:", file_name)
-            sys.exit()
+            sys.exit(1)
             
         case _:
             # Show full stack trace 
@@ -59,4 +60,4 @@ def handle_error(msg: str="", verbosity: int=2):
             #print(stack)
             print()
             print(msg)
-            sys.exit()
+            sys.exit(1)

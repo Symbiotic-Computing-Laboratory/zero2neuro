@@ -1,0 +1,17 @@
+--experiment_name=dict_random_holistic
+--data_representation=dict
+--data_format=pickle
+--data_inputs
+a
+b
+--data_outputs
+y1
+y2
+--data_weights=w
+--data_tag_examples
+tag
+--data_files
+dict_full.pkl
+--data_n_folds=5
+--data_fold_split=random
+--data_set_type=holistic-cross-validation
